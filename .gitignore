@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Sekrety i lokalne ustawienia
+.env
+
+# Lokalna baza (konta użytkowników, sesje) – zestawy tworzy migracja
+db.sqlite3
+db.sqlite3-journal
+
+# Generowane przez collectstatic (build.sh robi to przy wdrożeniu)
+staticfiles/
+
+# Claude Code – lokalne ustawienia
+.claude/settings.local.json
+
+# System / edytory
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ deck.name }} — nauka{% endblock %}
+{% block body_class %}is-session{% endblock %}
+{% block header %}
+<header class="session-bar">
+  <div class="session-bar__inner">
+    <div class="session-bar__stats">
+      <span class="timer" id="timer" aria-label="Czas sesji">00:00</span>
+      <span class="progress" id="progress" aria-live="polite">0 / 0</span>
+    </div>
+    <div class="segmented" role="group" aria-label="Kierunek">
+      <button type="button" class="segmented__btn" data-direction="de_pl" aria-pressed="true">DE → PL</button>
+      <button type="button" class="segmented__btn" data-direction="pl_de" aria-pressed="false">PL → DE</button>
+    </div>
+    <button type="button" class="btn btn--ghost btn--small" id="end-btn">Zakończ</button>
+  </div>
+  <div class="progress-bar" aria-hidden="true"><div class="progress-bar__fill" id="progress-fill"></div></div>
+</header>
+{% endblock %}
+{% block main_class %}session{% endblock %}
+{% block content %}
+<div id="study-app"
+     data-deck-id="{{ deck.id }}"
+     data-cards-url="{% url 'cards:api_deck_cards' deck.id %}"
+     data-save-url="{% url 'study:api_create_session' %}"
+     data-home-url="{% url 'cards:home' %}">
+
+  <p class="session__deck">{{ deck.name }}</p>
+
+  <div class="session__status" id="status" role="status">Ładowanie fiszek…</div>
+
+  <div class="card-stage" id="stage" hidden>
+    <button type="button" class="flashcard" id="flashcard" aria-label="Odwróć fiszkę">
+      <span class="flashcard__inner">
+        <span class="flashcard__face flashcard__face--front">
+          <span class="flashcard__lang" id="front-lang">DE</span>
+          <span class="flashcard__text" id="front-text"></span>
+          <span class="flashcard__hint">Stuknij, aby odwrócić</span>
+        </span>
+        <span class="flashcard__face flashcard__face--back">
+          <span class="flashcard__lang" id="back-lang">PL</span>
+          <span class="flashcard__text" id="back-text"></span>
+        </span>
+      </span>
+    </button>
+
+    <div class="answer-buttons">
+      <button type="button" class="btn btn--bad btn--answer" id="btn-wrong" disabled>
+        Nie wiem <kbd aria-hidden="true">←</kbd>
+      </button>
+      <button type="button" class="btn btn--good btn--answer" id="btn-right" disabled>
+        Wiem <kbd aria-hidden="true">→</kbd>
+      </button>
+    </div>
+    <p class="keys-hint">Spacja – odwróć · ← nie wiem · → wiem</p>
+  </div>
+</div>
+
+<div class="modal" id="modal-end" hidden role="dialog" aria-modal="true" aria-labelledby="modal-end-title">
+  <div class="modal__box">
+    <h2 id="modal-end-title">Zakończyć sesję?</h2>
+    <p id="modal-end-text">Zapiszemy dotychczasowe odpowiedzi.</p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn--secondary" data-action="cancel-end">Wróć do nauki</button>
+      <button type="button" class="btn btn--primary" data-action="confirm-end">Zakończ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-resume" hidden role="dialog" aria-modal="true" aria-labelledby="modal-resume-title">
+  <div class="modal__box">
+    <h2 id="modal-resume-title">Przerwana sesja</h2>
+    <p id="modal-resume-text">Masz niedokończoną sesję w tym zestawie.</p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn--secondary" data-action="restart">Zacznij od nowa</button>
+      <button type="button" class="btn btn--primary" data-action="resume">Kontynuuj przerwaną sesję</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-error" hidden role="alertdialog" aria-modal="true" aria-labelledby="modal-error-title">
+  <div class="modal__box">
+    <h2 id="modal-error-title">Nie udało się zapisać sesji</h2>
+    <p id="modal-error-text">Sprawdź połączenie z internetem. Twoje odpowiedzi są zapisane na tym urządzeniu.</p>
+    <div class="modal__actions">
+      <a class="btn btn--secondary" href="{% url 'cards:home' %}">Później</a>
+      <button type="button" class="btn btn--primary" data-action="retry">Spróbuj ponownie</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/session.js' %}" defer></script>
+{% endblock %}

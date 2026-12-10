@@ -1,0 +1,12 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}Rejestracja — Deutsch Karten{% endblock %}
+{% block panel %}
+<h1>Załóż konto</h1>
+<form method="post" novalidate class="form">
+  {% csrf_token %}
+  {% include "includes/_form_errors.html" %}
+  {% for field in form %}{% include "includes/_field.html" %}{% endfor %}
+  <button type="submit" class="btn btn--primary btn--block">Zarejestruj się</button>
+</form>
+<p class="auth-links">Masz już konto? <a href="{% url 'accounts:login' %}">Zaloguj się</a></p>
+{% endblock %}

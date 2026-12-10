@@ -1,0 +1,60 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Deutsch Karten{% endblock %}</title>
+  <meta name="description" content="Fiszki do nauki języka niemieckiego">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Deutsch Karten">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'icons/favicon-32.png' %}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'icons/icon.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% block header %}
+  {% if user.is_authenticated %}
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="{% url 'cards:home' %}">
+        <img src="{% static 'icons/favicon-32.png' %}" alt="" width="28" height="28">
+        <span>Deutsch Karten</span>
+      </a>
+      <nav class="topbar__nav">
+        <a class="btn btn--ghost btn--small" href="{% url 'study:history' %}">Historia</a>
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--ghost btn--small">Wyloguj</button>
+        </form>
+      </nav>
+    </div>
+  </header>
+  {% endif %}
+  {% endblock %}
+
+  <main class="{% block main_class %}page{% endblock %}">
+    {% block messages %}{% if messages %}
+    <ul class="messages">
+      {% for message in messages %}<li class="message message--{{ message.tags }}">{{ message }}</li>{% endfor %}
+    </ul>
+    {% endif %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: "/" }).catch(function () {});
+      });
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

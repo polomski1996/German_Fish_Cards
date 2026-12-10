@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load static %}
+{% block main_class %}page page--center{% endblock %}
+{% block content %}
+<section class="panel panel--narrow">
+  <div class="auth-logo">
+    <img src="{% static 'icons/icon-192.png' %}" alt="" width="72" height="72">
+    <p class="auth-logo__name">Deutsch Karten</p>
+  </div>
+  {% block panel %}{% endblock %}
+</section>
+{% endblock %}

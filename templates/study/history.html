@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load study_extras %}
+{% block title %}Historia — Deutsch Karten{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Historia sesji</h1>
+  <a class="btn btn--ghost btn--small" href="{% url 'cards:home' %}">← Zestawy</a>
+</div>
+{% if sessions %}
+<p class="muted">Najnowsze sesje (maksymalnie 50).</p>
+<ul class="history">
+  {% for s in sessions %}
+  <li>
+    <a class="history__item" href="{% url 'study:summary' s.id %}">
+      <div class="history__main">
+        <span class="history__deck">{% if s.deck %}{{ s.deck.name }}{% else %}(usunięty zestaw){% endif %}</span>
+        <time class="history__date" datetime="{{ s.started_at|date:'c' }}">{{ s.started_at|date:"j E Y, H:i" }}</time>
+      </div>
+      <div class="history__stats">
+        <span title="Czas">⏱ {{ s.duration_seconds|duration_clock }}</span>
+        <span class="text-good" title="Trafione">✓ {{ s.correct_count }}</span>
+        <span class="text-bad" title="Nietrafione">✗ {{ s.wrong_count }}</span>
+        <strong class="history__pct">{{ s.accuracy|percent }}</strong>
+      </div>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="panel text-center">
+  <p>Nie masz jeszcze żadnych sesji.</p>
+  <a class="btn btn--primary" href="{% url 'cards:home' %}">Wybierz zestaw</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load study_extras %}
+{% block title %}Podsumowanie sesji — Deutsch Karten{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Podsumowanie</h1>
+    <p class="muted">{% if session.deck %}{{ session.deck.name }}{% else %}(usunięty zestaw){% endif %} · {{ session.started_at|date:"j E Y, H:i" }}</p>
+  </div>
+</div>
+
+<section class="score panel">
+  <div class="score__ring" style="--pct: {{ session.accuracy|floatformat:'0' }}" role="img" aria-label="Skuteczność {{ session.accuracy|percent }}">
+    <span>{{ session.accuracy|percent }}</span>
+  </div>
+  <dl class="stats">
+    <div><dt>Czas</dt><dd>{{ session.duration_seconds|duration_clock }}</dd></div>
+    <div><dt>Fiszki</dt><dd>{{ session.total }}</dd></div>
+    <div><dt>Trafione</dt><dd class="text-good">{{ session.correct_count }}</dd></div>
+    <div><dt>Nietrafione</dt><dd class="text-bad">{{ session.wrong_count }}</dd></div>
+    <div><dt>Średnio na fiszkę</dt><dd>{{ session.avg_seconds_per_card|pl_decimal }} s</dd></div>
+  </dl>
+</section>
+
+<section class="panel compare">
+  <h2>Porównanie z poprzednią sesją</h2>
+  {% if comparison.is_first %}
+  <p class="muted">To Twoja pierwsza sesja w tym zestawie.</p>
+  {% else %}
+  <ul class="compare__list">
+    <li>
+      <span>Skuteczność</span>
+      <strong class="trend trend--{{ comparison.accuracy_trend }}">{{ comparison.accuracy_label }}</strong>
+    </li>
+    <li>
+      <span>Średni czas na fiszkę</span>
+      <strong class="trend trend--{% if comparison.time_trend == 'faster' %}up{% elif comparison.time_trend == 'slower' %}down{% else %}same{% endif %}">{{ comparison.time_label }}</strong>
+    </li>
+  </ul>
+  <p class="muted small">Poprzednio: {{ comparison.previous.accuracy|percent }}, {{ comparison.previous.avg_seconds_per_card|pl_decimal }} s na fiszkę ({{ comparison.previous.started_at|date:"j E, H:i" }}).</p>
+  {% endif %}
+</section>
+
+{% if wrong_cards %}
+<section class="panel">
+  <h2>Do powtórki ({{ wrong_cards|length }})</h2>
+  <ul class="review">
+    {% for card in wrong_cards %}
+    <li><span class="review__de" lang="de">{{ card.german }}</span><span class="review__pl">{{ card.polish }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% elif session.wrong_count == 0 %}
+<section class="panel text-center"><p>Wszystkie odpowiedzi trafione. Świetnie! 🎉</p></section>
+{% endif %}
+
+<div class="actions">
+  {% if session.deck %}<a class="btn btn--primary btn--block" href="{% url 'study:study' session.deck.id %}">Jeszcze raz</a>{% endif %}
+  <a class="btn btn--secondary btn--block" href="{% url 'cards:home' %}">Wróć do zestawów</a>
+</div>
+{% endblock %}

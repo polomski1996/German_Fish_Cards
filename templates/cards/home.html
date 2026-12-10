@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load study_extras %}
+{% block title %}Twoje zestawy — Deutsch Karten{% endblock %}
+{% block content %}
+<h1 class="page-title">Twoje zestawy</h1>
+{% if decks %}
+<ul class="deck-list">
+  {% for deck in decks %}
+  <li class="deck">
+    <div class="deck__body">
+      <h2 class="deck__name">{{ deck.name }}</h2>
+      {% if deck.description %}<p class="deck__desc">{{ deck.description }}</p>{% endif %}
+      <p class="deck__meta">
+        <span class="badge">{{ deck.card_count }} fiszek</span>
+        {% if deck.last_session %}
+        <span class="deck__last">Ostatnio: {{ deck.last_session.accuracy|percent }} · {{ deck.last_session.duration_seconds|duration_short }}</span>
+        {% else %}
+        <span class="deck__last deck__last--new">Jeszcze nie ćwiczone</span>
+        {% endif %}
+      </p>
+    </div>
+    {% if deck.card_count %}
+    <a class="btn btn--primary deck__start" href="{% url 'study:study' deck.id %}">Rozpocznij sesję</a>
+    {% else %}
+    <span class="btn btn--disabled deck__start" aria-disabled="true">Brak fiszek</span>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">Nie ma jeszcze żadnych zestawów.</p>
+{% endif %}
+{% endblock %}
