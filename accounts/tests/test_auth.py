@@ -65,6 +65,28 @@ class LoginLogoutTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("/konto/reset-hasla/", mail.outbox[0].body)
 
+    def test_password_reset_link_from_email_shows_form_and_sets_password(self):
+        """Pełna ścieżka: link z maila -> przekierowanie -> formularz nowego hasła -> zapis."""
+        import re
+
+        self.client.post(reverse("accounts:password_reset"), {"email": "ala@example.com"})
+        link = re.search(r"https?://[^/\s]+(/konto/reset-hasla/\S+/)", mail.outbox[0].body).group(1)
+
+        response = self.client.get(link)
+        self.assertEqual(response.status_code, 302)
+        form_url = response["Location"]
+        self.assertTrue(form_url.endswith("/set-password/"))
+
+        response = self.client.get(form_url)
+        self.assertContains(response, "Ustaw nowe hasło")
+        self.assertContains(response, 'name="new_password1"')
+        self.assertNotContains(response, "Link wygasł")
+
+        response = self.client.post(form_url, {"new_password1": "NoweHaslo#2026", "new_password2": "NoweHaslo#2026"})
+        self.assertRedirects(response, reverse("accounts:password_reset_complete"))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("NoweHaslo#2026"))
+
 
 class LoginRequiredTests(TestCase):
     def test_anonymous_redirected_to_login(self):
@@ -102,6 +124,12 @@ class PwaTests(TestCase):
         self.assertTrue(response["Content-Type"].startswith("application/javascript"))
         self.assertEqual(response["Service-Worker-Allowed"], "/")
         self.assertContains(response, "/offline/")
+
+    def test_service_worker_skips_account_pages(self):
+        """SW nie może przechwytywać stron konta – link resetu hasła z maila idzie prosto do serwera."""
+        response = self.client.get("/sw.js")
+        self.assertContains(response, 'const BYPASS_PREFIXES = ["/konto/", "/admin/"];')
+        self.assertContains(response, "BYPASS_PREFIXES.some(")
 
     def test_offline_page(self):
         response = self.client.get("/offline/")

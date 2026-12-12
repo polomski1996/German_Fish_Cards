@@ -1,0 +1,22 @@
+<section class="panel" id="nowa-fiszka">
+  <h2>Dodaj fiszkę</h2>
+  <form method="post" action="{% url 'cards:card_add' deck.id %}" novalidate class="form">
+    {% csrf_token %}
+    {% include "includes/_form_errors.html" with form=card_form %}
+    <div class="field-row">
+      {% include "includes/_field.html" with field=card_form.german %}
+      {% include "includes/_field.html" with field=card_form.polish %}
+    </div>
+    <button type="submit" class="btn btn--primary btn--block">Dodaj fiszkę</button>
+    {% if just_added %}<p class="muted small form-note" role="status">Dodano. Wpisz kolejną fiszkę.</p>{% endif %}
+  </form>
+
+  <details class="disclosure"{% if bulk_form.errors %} open{% endif %}>
+    <summary>Dodaj wiele fiszek naraz</summary>
+    <form method="post" action="{% url 'cards:cards_bulk_add' deck.id %}" novalidate class="form">
+      {% csrf_token %}
+      {% include "includes/_field.html" with field=bulk_form.lines %}
+      <button type="submit" class="btn btn--secondary btn--block">Dodaj wszystkie</button>
+    </form>
+  </details>
+</section>

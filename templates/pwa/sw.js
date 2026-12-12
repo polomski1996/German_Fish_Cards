@@ -6,6 +6,9 @@ const PRECACHE = {{ precache_json|safe }};
 const OFFLINE_URL = "{{ offline_url }}";
 const STATIC_PREFIX = "{{ static_prefix }}";
 const NETWORK_FIRST = {{ network_first|yesno:"true,false" }};
+// Ścieżki, których service worker w ogóle nie dotyka (konto, reset hasła, panel admina).
+// Te strony otwierane są często z linku w mailu – przeglądarka obsługuje je sama, bez SW.
+const BYPASS_PREFIXES = {{ bypass_json|safe }};
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -30,11 +33,14 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (BYPASS_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return;
 
   // Nawigacja (strony HTML): zawsze sieć, bez zapisu w cache; przy braku sieci – strona offline.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(() => caches.match(OFFLINE_URL))
+      fetch(request).catch(() =>
+        caches.match(OFFLINE_URL).then((cached) => cached || Response.error())
+      )
     );
     return;
   }

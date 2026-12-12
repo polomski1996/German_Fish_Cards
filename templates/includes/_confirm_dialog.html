@@ -1,0 +1,12 @@
+{# Wspólny popup potwierdzenia (usuwanie kolekcji/fiszki). Obsługa: static/js/collections.js #}
+<dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-text">
+  <form method="post" class="dialog__box" id="confirm-dialog-form">
+    {% csrf_token %}
+    <h2 id="confirm-dialog-title">Na pewno?</h2>
+    <p id="confirm-dialog-text"></p>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--secondary" data-dialog-cancel autofocus>Anuluj</button>
+      <button type="submit" class="btn btn--bad" id="confirm-dialog-ok">Usuń</button>
+    </div>
+  </form>
+</dialog>

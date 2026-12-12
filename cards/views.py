@@ -1,3 +1,6 @@
+import unicodedata
+from urllib.parse import urlencode
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -63,6 +66,23 @@ def _own_card(request, card_id) -> Card:
     return get_object_or_404(Card.objects.select_related("deck"), pk=card_id, deck__owner=request.user)
 
 
+def normalize_search(text: str) -> str:
+    """Tekst do wyszukiwania: bez wielkości liter i znaków diakrytycznych (ä→a, ł→l, ß→ss)."""
+    text = unicodedata.normalize("NFD", text.casefold().replace("ł", "l"))
+    return "".join(ch for ch in text if not unicodedata.combining(ch)).strip()
+
+
+def _search_query(request) -> str:
+    return (request.POST.get("q") or request.GET.get("q") or "").strip()[:100]
+
+
+def _deck_url(deck_id, q="", anchor="") -> str:
+    url = reverse("cards:deck_edit", args=[deck_id])
+    if q:
+        url += "?" + urlencode({"q": q})
+    return url + (f"#{anchor}" if anchor else "")
+
+
 def _next_order(deck: Deck) -> int:
     current = deck.cards.aggregate(m=Max("order"))["m"]
     return 0 if current is None else current + 1
@@ -74,12 +94,19 @@ def _render_deck_edit(request, deck, *, deck_form=None, card_form=None, bulk_for
         card_form = CardForm(deck=deck, prefix="card")
         if just_added:
             card_form.fields["german"].widget.attrs["autofocus"] = True
+    q = request.GET.get("q", "").strip()[:100]
+    needle = normalize_search(q)
+    cards = list(deck.cards.order_by("order", "id"))
+    for card in cards:
+        card.matches = not needle or needle in normalize_search(f"{card.german} {card.polish}")
     context = {
         "deck": deck,
+        "q": q,
+        "match_count": sum(card.matches for card in cards),
         "deck_form": deck_form or DeckForm(instance=deck, prefix="deck"),
         "card_form": card_form,
         "bulk_form": bulk_form or BulkCardsForm(prefix="bulk"),
-        "cards": deck.cards.order_by("order", "id"),
+        "cards": cards,
         "just_added": just_added,
         "open_settings": deck_form is not None and deck_form.errors,
     }
@@ -161,13 +188,17 @@ def cards_bulk_add(request, deck_id):
 @require_http_methods(["GET", "POST"])
 def card_edit(request, card_id):
     card = _own_card(request, card_id)
+    q = _search_query(request)
     form = CardForm(request.POST or None, instance=card, deck=card.deck)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Zapisano fiszkę.")
-        return redirect(reverse("cards:deck_edit", args=[card.deck_id]) + f"#fiszka-{card.id}")
+        return redirect(_deck_url(card.deck_id, q, f"fiszka-{card.id}"))
     return render(
-        request, "cards/card_form.html", {"form": form, "card": card, "deck": card.deck}, status=400 if form.errors else 200
+        request,
+        "cards/card_form.html",
+        {"form": form, "card": card, "deck": card.deck, "q": q, "back_url": _deck_url(card.deck_id, q, f"fiszka-{card.id}")},
+        status=400 if form.errors else 200,
     )
 
 
@@ -178,4 +209,4 @@ def card_delete(request, card_id):
     deck_id = card.deck_id
     card.delete()
     messages.success(request, "Usunięto fiszkę.")
-    return redirect(reverse("cards:deck_edit", args=[deck_id]) + "#lista-fiszek")
+    return redirect(_deck_url(deck_id, _search_query(request), "lista-fiszek"))

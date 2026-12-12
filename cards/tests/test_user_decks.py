@@ -136,3 +136,67 @@ class UserDeckTests(TestCase):
         response = self.client.get(reverse("study:study", args=[system.id]))
         self.assertContains(response, "DE → PL")
         self.assertContains(response, 'data-front-lang="de"')
+
+
+class CollectionMenuAndSearchTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="ala@example.com", email="ala@example.com", password="x-Haslo-123")
+        self.client.force_login(self.user)
+        self.deck = Deck.objects.create(name="Tiere", owner=self.user)
+        self.dog = Card.objects.create(deck=self.deck, german="der Hund", polish="pies", order=0)
+        self.cat = Card.objects.create(deck=self.deck, german="die Katze", polish="kot", order=1)
+        self.bear = Card.objects.create(deck=self.deck, german="der Bär", polish="niedźwiedź", order=2)
+
+    def test_home_has_menu_with_edit_and_delete_for_own_decks_only(self):
+        response = self.client.get(reverse("cards:home"))
+        content = response.content.decode()
+        self.assertEqual(content.count("data-menu"), 1)  # tylko własna kolekcja, nie gotowe zestawy
+        self.assertContains(response, "Edytuj kolekcję")
+        self.assertContains(response, "Usuń kolekcję")
+        self.assertContains(response, reverse("cards:deck_delete", args=[self.deck.id]))
+        self.assertContains(response, 'id="confirm-dialog"')
+        self.assertContains(response, "Usunąć kolekcję „Tiere”?")
+
+    def test_delete_from_home_requires_post(self):
+        # Link w menu bez JS prowadzi do strony potwierdzenia – samo GET niczego nie usuwa.
+        self.client.get(reverse("cards:deck_delete", args=[self.deck.id]))
+        self.assertTrue(Deck.objects.filter(pk=self.deck.id).exists())
+        self.client.post(reverse("cards:deck_delete", args=[self.deck.id]))
+        self.assertFalse(Deck.objects.filter(pk=self.deck.id).exists())
+
+    def test_search_hides_non_matching_cards(self):
+        response = self.client.get(reverse("cards:deck_edit", args=[self.deck.id]), {"q": "KATZE"})
+        self.assertContains(response, 'value="KATZE"')
+        self.assertContains(response, "Pasujące fiszki: 1 z 3.")
+        content = response.content.decode()
+        self.assertIn(f'id="fiszka-{self.cat.id}" data-card-row data-search="die Katze kot">', content)
+        self.assertIn(f'id="fiszka-{self.dog.id}" data-card-row data-search="der Hund pies" hidden>', content)
+
+    def test_search_ignores_diacritics_and_matches_back_side(self):
+        response = self.client.get(reverse("cards:deck_edit", args=[self.deck.id]), {"q": "niedzwiedz"})
+        self.assertContains(response, "Pasujące fiszki: 1 z 3.")
+        response = self.client.get(reverse("cards:deck_edit", args=[self.deck.id]), {"q": "bar"})
+        self.assertContains(response, "Pasujące fiszki: 1 z 3.")
+
+    def test_search_without_results(self):
+        response = self.client.get(reverse("cards:deck_edit", args=[self.deck.id]), {"q": "xyz"})
+        self.assertContains(response, "Pasujące fiszki: 0 z 3.")
+        self.assertNotContains(response, "data-search-empty hidden")
+
+    def test_inline_edit_keeps_search(self):
+        response = self.client.post(
+            reverse("cards:card_edit", args=[self.cat.id]), {"german": "die Katze", "polish": "kotek", "q": "katze"}
+        )
+        self.assertRedirects(response, reverse("cards:deck_edit", args=[self.deck.id]) + f"?q=katze#fiszka-{self.cat.id}")
+        self.cat.refresh_from_db()
+        self.assertEqual(self.cat.polish, "kotek")
+
+    def test_delete_card_keeps_search(self):
+        response = self.client.post(reverse("cards:card_delete", args=[self.dog.id]), {"q": "der"})
+        self.assertRedirects(response, reverse("cards:deck_edit", args=[self.deck.id]) + "?q=der#lista-fiszek")
+        self.assertFalse(Card.objects.filter(pk=self.dog.id).exists())
+
+    def test_card_delete_has_confirmation(self):
+        response = self.client.get(reverse("cards:deck_edit", args=[self.deck.id]))
+        self.assertContains(response, "Usunąć tę fiszkę?")
+        self.assertContains(response, f'form="usun-{self.dog.id}"')

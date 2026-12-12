@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Edycja fiszki — {{ deck.name }}{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -6,17 +7,29 @@
     <h1 class="page-title">Edycja fiszki</h1>
     <p class="muted">{{ deck.name }}</p>
   </div>
-  <a class="btn btn--ghost btn--small" href="{% url 'cards:deck_edit' deck.id %}#fiszka-{{ card.id }}">← Kolekcja</a>
+  <a class="btn btn--ghost btn--small" href="{{ back_url }}">← Kolekcja</a>
 </div>
 <section class="panel">
   <form method="post" novalidate class="form">
     {% csrf_token %}
+    <input type="hidden" name="q" value="{{ q }}">
     {% include "includes/_form_errors.html" %}
     {% for field in form %}{% include "includes/_field.html" %}{% endfor %}
     <div class="actions">
-      <a class="btn btn--secondary btn--block" href="{% url 'cards:deck_edit' deck.id %}#fiszka-{{ card.id }}">Anuluj</a>
+      <a class="btn btn--secondary btn--block" href="{{ back_url }}">Anuluj</a>
       <button type="submit" class="btn btn--primary btn--block">Zapisz</button>
     </div>
   </form>
+  <form method="post" action="{% url 'cards:card_delete' card.id %}"
+        data-confirm
+        data-confirm-title="Usunąć tę fiszkę?"
+        data-confirm-text="Fiszka zostanie trwale usunięta z kolekcji."
+        data-confirm-ok="Usuń fiszkę">
+    {% csrf_token %}
+    <input type="hidden" name="q" value="{{ q }}">
+    <button type="submit" class="btn btn--ghost btn--block text-bad danger-link">Usuń fiszkę</button>
+  </form>
 </section>
+{% include "includes/_confirm_dialog.html" %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/collections.js' %}" defer></script>{% endblock %}

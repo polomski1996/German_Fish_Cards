@@ -26,6 +26,10 @@ PRECACHE_STATIC = [
     "icons/favicon-32.png",
 ]
 
+# Ścieżki omijane przez service worker: strony konta (logowanie, reset hasła z linku w mailu)
+# i panel admina zawsze obsługuje sama przeglądarka, bez pośrednictwa SW.
+SW_BYPASS_PREFIXES = ["/konto/", "/admin/"]
+
 
 @require_GET
 @cache_control(max_age=3600, public=True)
@@ -89,6 +93,7 @@ def service_worker(request):
             "precache_json": json.dumps(urls + [offline_url]),
             "offline_url": offline_url,
             "static_prefix": settings.STATIC_URL,
+            "bypass_json": json.dumps(SW_BYPASS_PREFIXES),
             # W DEBUG nazwy plików nie mają hashy – wtedy SW pobiera statyki najpierw z sieci.
             "network_first": settings.DEBUG,
         },

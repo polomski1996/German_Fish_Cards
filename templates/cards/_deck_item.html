@@ -1,7 +1,28 @@
 {% load study_extras %}
 <li class="deck">
   <div class="deck__body">
-    <h2 class="deck__name">{{ deck.name }}</h2>
+    <div class="deck__head">
+      <h2 class="deck__name">{{ deck.name }}</h2>
+      {% if not deck.is_system %}
+      <details class="menu" data-menu>
+        <summary class="menu__toggle" aria-label="Opcje kolekcji: {{ deck.name }}" title="Opcje kolekcji">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
+        </summary>
+        <div class="menu__list">
+          <a class="menu__item" href="{% url 'cards:deck_edit' deck.id %}">
+            <span aria-hidden="true">✏️</span> Edytuj kolekcję
+          </a>
+          <a class="menu__item menu__item--danger" href="{% url 'cards:deck_delete' deck.id %}"
+             data-confirm
+             data-confirm-title="Usunąć kolekcję „{{ deck.name }}”?"
+             data-confirm-text="Trwale usuniesz kolekcję i wszystkie jej fiszki ({{ deck.card_count }}). Tej operacji nie można cofnąć."
+             data-confirm-ok="Tak, usuń trwale">
+            <span aria-hidden="true">🗑️</span> Usuń kolekcję
+          </a>
+        </div>
+      </details>
+      {% endif %}
+    </div>
     {% if deck.description %}<p class="deck__desc">{{ deck.description }}</p>{% endif %}
     <p class="deck__meta">
       <span class="badge">{{ deck.card_count }} fiszek</span>
@@ -18,9 +39,8 @@
     <a class="btn btn--primary deck__start" href="{% url 'study:study' deck.id %}">Rozpocznij sesję</a>
     {% elif deck.is_system %}
     <span class="btn btn--disabled deck__start" aria-disabled="true">Brak fiszek</span>
-    {% endif %}
-    {% if not deck.is_system %}
-    <a class="btn {% if deck.card_count %}btn--secondary{% else %}btn--primary{% endif %} deck__edit" href="{% url 'cards:deck_edit' deck.id %}">{% if deck.card_count %}Edytuj{% else %}Dodaj fiszki{% endif %}</a>
+    {% else %}
+    <a class="btn btn--primary deck__start" href="{% url 'cards:deck_edit' deck.id %}">Dodaj fiszki</a>
     {% endif %}
   </div>
 </li>
