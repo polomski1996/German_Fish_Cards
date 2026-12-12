@@ -25,12 +25,15 @@
     <p class="deck__meta">
       <span class="badge">{{ deck.card_count }} fiszek</span>
       {% if not deck.is_language_deck and not deck.has_default_labels %}<span class="badge">{{ deck.front_label }} → {{ deck.back_label }}</span>{% endif %}
-      {% if deck.last_session %}
-      <span class="deck__last">Ostatnio: {{ deck.last_session.accuracy|percent }} · {{ deck.last_session.duration_seconds|duration_short }}</span>
-      {% else %}
-      <span class="deck__last deck__last--new">Jeszcze nie ćwiczone</span>
-      {% endif %}
+      {% if not deck.last_session %}<span class="deck__last deck__last--new">Jeszcze nie ćwiczone</span>{% endif %}
     </p>
+    {% if deck.last_session %}
+    <div class="deck__stat">
+      <span class="deck__stat-value">{{ deck.last_session.accuracy|percent }}</span>
+      <div class="ticks" style="--pct: {{ deck.last_session.accuracy|floatformat:'0' }}" aria-hidden="true"></div>
+      <span class="deck__last">Ostatnio: {{ deck.last_session.accuracy|percent }} · {{ deck.last_session.duration_seconds|duration_short }}</span>
+    </div>
+    {% endif %}
   </div>
   <div class="deck__actions">
     {% if deck.card_count %}

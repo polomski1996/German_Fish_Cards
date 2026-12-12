@@ -13,8 +13,8 @@ from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
 APP_NAME = "WhiteRabbit"
-THEME_COLOR = "#1e3a8a"
-BACKGROUND_COLOR = "#f4f6fb"
+THEME_COLOR = "#e3e0d8"
+BACKGROUND_COLOR = "#e3e0d8"
 
 # Pliki statyczne zapisywane w cache przez service worker (bez stron z danymi użytkownika).
 PRECACHE_STATIC = [
