@@ -1,10 +1,10 @@
-/* Deutsch Karten – menu kolekcji (⋮), popup potwierdzenia usuwania i wyszukiwarka fiszek.
- * Strony działają też bez JS: menu to <details>, usuwanie kolekcji prowadzi wtedy
+/* WhiteRabbit – menu zestawów (⋮), popup potwierdzenia usuwania i wyszukiwarka fiszek.
+ * Strony działają też bez JS: menu to <details>, usuwanie zestawu prowadzi wtedy
  * do osobnej strony z potwierdzeniem, a wyszukiwarka wysyła zapytanie do serwera. */
 (function () {
   "use strict";
 
-  /* ---------- Menu ⋮ przy kolekcjach ---------- */
+  /* ---------- Menu ⋮ przy zestawach ---------- */
 
   const menus = Array.from(document.querySelectorAll("[data-menu]"));
 
@@ -73,7 +73,7 @@
         dialog.close();
         HTMLFormElement.prototype.submit.call(form);
       }
-      // Usuwanie kolekcji: formularz popupu idzie POST-em pod adres z linku.
+      // Usuwanie zestawu: formularz popupu idzie POST-em pod adres z linku.
     });
   }
 

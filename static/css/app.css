@@ -1,4 +1,4 @@
-/* Deutsch Karten – jeden arkusz stylów dla całej aplikacji. Mobile-first. */
+/* WhiteRabbit – jeden arkusz stylów dla całej aplikacji. Mobile-first. */
 
 :root {
   color-scheme: light dark;
@@ -716,7 +716,7 @@ body.is-session {
   .history__stats { min-width: 280px; }
 }
 
-/* ---------- Własne kolekcje ---------- */
+/* ---------- Własne zestawy ---------- */
 
 .deck-section { margin-bottom: 28px; }
 
@@ -734,7 +734,7 @@ body.is-session {
 .deck__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .deck__head .deck__name { padding-top: 8px; min-width: 0; overflow-wrap: anywhere; }
 
-/* Menu ⋮ kolekcji (details/summary – działa dotykiem i bez JS) */
+/* Menu ⋮ zestawu (details/summary – działa dotykiem i bez JS) */
 .menu { position: relative; flex-shrink: 0; margin: -4px -8px 0 0; }
 .menu__toggle {
   display: grid;
@@ -806,6 +806,7 @@ body.is-session {
 }
 
 .empty-panel { text-align: center; }
+.restore { margin-top: 20px; text-align: center; }
 
 .field-row { display: grid; gap: 0 14px; }
 

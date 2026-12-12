@@ -30,9 +30,9 @@ class CreateSessionApiTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="ala@example.com", email="ala@example.com", password="x-Haslo-123")
         self.other = User.objects.create_user(username="ola@example.com", email="ola@example.com", password="x-Haslo-123")
-        self.deck = Deck.objects.filter(owner__isnull=True).order_by("id").first()
+        self.deck = Deck.objects.filter(owner=self.user).order_by("id").first()
         self.cards = list(self.deck.cards.all()[:4])
-        self.other_deck = Deck.objects.filter(owner__isnull=True).order_by("id").last()
+        self.other_deck = Deck.objects.filter(owner=self.user).order_by("id").last()
         self.client.force_login(self.user)
         self.url = reverse("study:api_create_session")
 
@@ -222,7 +222,7 @@ class SummaryAndHistoryViewTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="ala@example.com", email="ala@example.com", password="x-Haslo-123")
         self.other = User.objects.create_user(username="ola@example.com", email="ola@example.com", password="x-Haslo-123")
-        self.deck = Deck.objects.filter(owner__isnull=True).order_by("id").first()
+        self.deck = Deck.objects.filter(owner=self.user).order_by("id").first()
         self.t0 = timezone.now() - timedelta(days=1)
 
     def test_summary_own_session(self):

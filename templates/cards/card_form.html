@@ -7,7 +7,7 @@
     <h1 class="page-title">Edycja fiszki</h1>
     <p class="muted">{{ deck.name }}</p>
   </div>
-  <a class="btn btn--ghost btn--small" href="{{ back_url }}">← Kolekcja</a>
+  <a class="btn btn--ghost btn--small" href="{{ back_url }}">← Zestaw</a>
 </div>
 <section class="panel">
   <form method="post" novalidate class="form">
@@ -23,7 +23,7 @@
   <form method="post" action="{% url 'cards:card_delete' card.id %}"
         data-confirm
         data-confirm-title="Usunąć tę fiszkę?"
-        data-confirm-text="Fiszka zostanie trwale usunięta z kolekcji."
+        data-confirm-text="Fiszka zostanie trwale usunięta z zestawu."
         data-confirm-ok="Usuń fiszkę">
     {% csrf_token %}
     <input type="hidden" name="q" value="{{ q }}">

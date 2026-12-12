@@ -3,30 +3,28 @@
   <div class="deck__body">
     <div class="deck__head">
       <h2 class="deck__name">{{ deck.name }}</h2>
-      {% if not deck.is_system %}
       <details class="menu" data-menu>
-        <summary class="menu__toggle" aria-label="Opcje kolekcji: {{ deck.name }}" title="Opcje kolekcji">
+        <summary class="menu__toggle" aria-label="Opcje zestawu: {{ deck.name }}" title="Opcje zestawu">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="5" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/></svg>
         </summary>
         <div class="menu__list">
           <a class="menu__item" href="{% url 'cards:deck_edit' deck.id %}">
-            <span aria-hidden="true">✏️</span> Edytuj kolekcję
+            <span aria-hidden="true">✏️</span> Edytuj zestaw
           </a>
           <a class="menu__item menu__item--danger" href="{% url 'cards:deck_delete' deck.id %}"
              data-confirm
-             data-confirm-title="Usunąć kolekcję „{{ deck.name }}”?"
-             data-confirm-text="Trwale usuniesz kolekcję i wszystkie jej fiszki ({{ deck.card_count }}). Tej operacji nie można cofnąć."
+             data-confirm-title="Usunąć zestaw „{{ deck.name }}”?"
+             data-confirm-text="Trwale usuniesz zestaw i wszystkie jego fiszki ({{ deck.card_count }}). Tej operacji nie można cofnąć."
              data-confirm-ok="Tak, usuń trwale">
-            <span aria-hidden="true">🗑️</span> Usuń kolekcję
+            <span aria-hidden="true">🗑️</span> Usuń zestaw
           </a>
         </div>
       </details>
-      {% endif %}
     </div>
     {% if deck.description %}<p class="deck__desc">{{ deck.description }}</p>{% endif %}
     <p class="deck__meta">
       <span class="badge">{{ deck.card_count }} fiszek</span>
-      {% if not deck.is_language_deck %}<span class="badge">{{ deck.front_label }} → {{ deck.back_label }}</span>{% endif %}
+      {% if not deck.is_language_deck and not deck.has_default_labels %}<span class="badge">{{ deck.front_label }} → {{ deck.back_label }}</span>{% endif %}
       {% if deck.last_session %}
       <span class="deck__last">Ostatnio: {{ deck.last_session.accuracy|percent }} · {{ deck.last_session.duration_seconds|duration_short }}</span>
       {% else %}
@@ -37,8 +35,6 @@
   <div class="deck__actions">
     {% if deck.card_count %}
     <a class="btn btn--primary deck__start" href="{% url 'study:study' deck.id %}">Rozpocznij sesję</a>
-    {% elif deck.is_system %}
-    <span class="btn btn--disabled deck__start" aria-disabled="true">Brak fiszek</span>
     {% else %}
     <a class="btn btn--primary deck__start" href="{% url 'cards:deck_edit' deck.id %}">Dodaj fiszki</a>
     {% endif %}

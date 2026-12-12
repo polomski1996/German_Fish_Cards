@@ -1,6 +1,7 @@
-# Deutsch Karten
+# WhiteRabbit
 
-Aplikacja webowa (PWA) do nauki języka niemieckiego z fiszkami. Działa w przeglądarce, a na iPhonie
+Aplikacja webowa (PWA) do nauki z fiszek – dowolnego języka lub przedmiotu. Można korzystać z gotowych
+zestawów albo tworzyć własne. Działa w przeglądarce, a na iPhonie
 i iPadzie można ją dodać do ekranu początkowego – otwiera się wtedy na pełnym ekranie z własną ikoną.
 
 **Stos:** Python 3.12+, Django 5, SQLite (lokalnie) / PostgreSQL (produkcja), szablony Django,
@@ -106,7 +107,7 @@ CSRF_TRUSTED_ORIGINS=https://twoja-nazwa.trycloudflare.com
 1. Otwórz aplikację w **Safari** i zaloguj się.
 2. Stuknij przycisk **Udostępnij** (kwadrat ze strzałką).
 3. Wybierz **Do ekranu początkowego** → **Dodaj**.
-4. Uruchamiaj aplikację ikoną „Deutsch Karten” – otworzy się na pełnym ekranie.
+4. Uruchamiaj aplikację ikoną „WhiteRabbit” – otworzy się na pełnym ekranie.
 
 Ciasteczko logowania jest ważne 30 dni, więc nie trzeba logować się przy każdym uruchomieniu.
 
@@ -141,7 +142,7 @@ oraz w `<meta name="theme-color">` w `templates/base.html`.
 1. Zaloguj się na `/admin/` kontem superużytkownika.
 2. **Zestawy i fiszki → Zestawy → Dodaj zestaw**.
 3. Wpisz nazwę i opis, pole **Właściciel zostaw puste** – wtedy zestaw jest „gotowy” (widoczny dla wszystkich).
-4. W sekcji fiszek na dole dodaj zdania (niemiecki, polski, kolejność) i zapisz.
+4. W sekcji fiszek na dole dodaj fiszki (przód, tył, kolejność) i zapisz.
 
 Zestaw z ustawionym właścicielem widzi tylko ten użytkownik (przygotowanie pod własne zestawy w kolejnej wersji).
 Sesje nauki z odpowiedziami są widoczne w **Nauka → Sesje nauki** (tylko do odczytu).
@@ -156,8 +157,8 @@ Wymagane zmienne środowiskowe:
 | --- | --- |
 | `DEBUG` | `False` |
 | `SECRET_KEY` | długi losowy ciąg (`python -c "import secrets; print(secrets.token_urlsafe(50))"`) |
-| `ALLOWED_HOSTS` | `karten.example.com` |
-| `CSRF_TRUSTED_ORIGINS` | `https://karten.example.com` |
+| `ALLOWED_HOSTS` | `whiterabbit.example.com` |
+| `CSRF_TRUSTED_ORIGINS` | `https://whiterabbit.example.com` |
 | `DATABASE_URL` | `postgres://user:haslo@host:5432/baza` (zwykle ustawiana automatycznie przez hosting) |
 | `SECURE_SSL_REDIRECT` | `True` (domyślnie; ustaw `False`, jeśli przekierowanie robi proxy) |
 | `SECURE_HSTS_SECONDS` | `2592000` (domyślnie 30 dni) |

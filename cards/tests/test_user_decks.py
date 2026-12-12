@@ -34,13 +34,13 @@ class UserDeckTests(TestCase):
     def test_create_deck_requires_name(self):
         response = self.client.post(reverse("cards:deck_create"), {"name": "", "front_label": "DE", "back_label": "PL"})
         self.assertEqual(response.status_code, 400)
-        self.assertContains(response, "Podaj tytuł kolekcji.", status_code=400)
-        self.assertFalse(Deck.objects.filter(owner=self.user).exists())
+        self.assertContains(response, "Podaj nazwę zestawu.", status_code=400)
+        self.assertFalse(Deck.objects.filter(owner=self.user, source__isnull=True).exists())
 
     def test_home_lists_own_deck_with_edit_link(self):
         deck = self.make_deck()
         response = self.client.get(reverse("cards:home"))
-        self.assertContains(response, "Moje kolekcje")
+        self.assertContains(response, "Twoje zestawy")
         self.assertContains(response, reverse("cards:deck_edit", args=[deck.id]))
         self.assertContains(response, reverse("cards:deck_create"))
 
@@ -131,8 +131,8 @@ class UserDeckTests(TestCase):
         self.assertContains(response, 'data-front-label="Pojęcie"')
         self.assertContains(response, 'data-front-lang=""')
 
-    def test_study_page_keeps_german_labels_for_system_decks(self):
-        system = Deck.objects.filter(owner__isnull=True).first()
+    def test_study_page_keeps_german_labels_for_starter_decks(self):
+        system = Deck.objects.filter(owner=self.user, source__isnull=False).first()
         response = self.client.get(reverse("study:study", args=[system.id]))
         self.assertContains(response, "DE → PL")
         self.assertContains(response, 'data-front-lang="de"')
@@ -147,15 +147,16 @@ class CollectionMenuAndSearchTests(TestCase):
         self.cat = Card.objects.create(deck=self.deck, german="die Katze", polish="kot", order=1)
         self.bear = Card.objects.create(deck=self.deck, german="der Bär", polish="niedźwiedź", order=2)
 
-    def test_home_has_menu_with_edit_and_delete_for_own_decks_only(self):
+    def test_home_has_menu_with_edit_and_delete_for_every_deck(self):
         response = self.client.get(reverse("cards:home"))
         content = response.content.decode()
-        self.assertEqual(content.count("data-menu"), 1)  # tylko własna kolekcja, nie gotowe zestawy
-        self.assertContains(response, "Edytuj kolekcję")
-        self.assertContains(response, "Usuń kolekcję")
+        # własny zestaw + 4 kopie gotowych zestawów – każdy ma menu ⋮
+        self.assertEqual(content.count("data-menu"), 5)
+        self.assertContains(response, "Edytuj zestaw")
+        self.assertContains(response, "Usuń zestaw")
         self.assertContains(response, reverse("cards:deck_delete", args=[self.deck.id]))
         self.assertContains(response, 'id="confirm-dialog"')
-        self.assertContains(response, "Usunąć kolekcję „Tiere”?")
+        self.assertContains(response, "Usunąć zestaw „Tiere”?")
 
     def test_delete_from_home_requires_post(self):
         # Link w menu bez JS prowadzi do strony potwierdzenia – samo GET niczego nie usuwa.
@@ -200,3 +201,98 @@ class CollectionMenuAndSearchTests(TestCase):
         response = self.client.get(reverse("cards:deck_edit", args=[self.deck.id]))
         self.assertContains(response, "Usunąć tę fiszkę?")
         self.assertContains(response, f'form="usun-{self.dog.id}"')
+
+
+class BrandingTests(TestCase):
+    def test_app_is_called_whiterabbit(self):
+        user = User.objects.create_user(username="b@example.com", email="b@example.com", password="x-Haslo-123")
+        self.client.force_login(user)
+        response = self.client.get(reverse("cards:home"))
+        self.assertContains(response, "WhiteRabbit")
+        self.assertNotContains(response, "Karten")
+        self.assertNotContains(response, "kolekcj")
+        manifest = self.client.get(reverse("manifest")).json()
+        self.assertEqual(manifest["name"], "WhiteRabbit")
+        self.assertNotIn("niemieck", manifest["description"])
+
+    def test_new_deck_has_generic_labels(self):
+        user = User.objects.create_user(username="c@example.com", email="c@example.com", password="x-Haslo-123")
+        deck = Deck.objects.create(name="Historia", owner=user)
+        self.assertEqual((deck.front_label, deck.back_label), ("Przód", "Tył"))
+        self.assertFalse(deck.is_language_deck)
+
+
+class StarterDeckCopyTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="ala@example.com", email="ala@example.com", password="x-Haslo-123")
+        self.other = User.objects.create_user(username="ola@example.com", email="ola@example.com", password="x-Haslo-123")
+        self.client.force_login(self.user)
+
+    def test_new_user_gets_private_copies_of_starter_decks(self):
+        templates = Deck.objects.templates()
+        copies = Deck.objects.filter(owner=self.user)
+        self.assertEqual(copies.count(), templates.count())
+        for copy in copies:
+            self.assertEqual(copy.cards.count(), copy.source.cards.count())
+
+    def test_editing_copy_does_not_touch_template_or_other_users(self):
+        copy = Deck.objects.filter(owner=self.user).first()
+        card = copy.cards.first()
+        self.client.post(reverse("cards:card_edit", args=[card.id]), {"german": "Zmienione", "polish": "zmienione"})
+        self.assertEqual(Card.objects.filter(german="Zmienione").count(), 1)
+        other_copy = Deck.objects.get(owner=self.other, source=copy.source)
+        self.assertFalse(other_copy.cards.filter(german="Zmienione").exists())
+        self.assertFalse(copy.source.cards.filter(german="Zmienione").exists())
+
+    def test_deleting_copy_keeps_template_and_can_be_restored(self):
+        copy = Deck.objects.filter(owner=self.user).first()
+        template = copy.source
+        self.client.post(reverse("cards:deck_delete", args=[copy.id]))
+        self.assertTrue(Deck.objects.filter(pk=template.id).exists())
+        self.assertTrue(Deck.objects.filter(owner=self.other, source=template).exists())
+        home = self.client.get(reverse("cards:home"))
+        self.assertNotContains(home, f'href="{reverse("cards:deck_edit", args=[copy.id])}"')
+        self.assertContains(home, "Przywróć usunięte gotowe zestawy (1)")
+        self.client.post(reverse("cards:starter_restore"))
+        self.assertTrue(Deck.objects.filter(owner=self.user, source=template).exists())
+        self.assertNotContains(self.client.get(reverse("cards:home")), "Przywróć usunięte")
+
+    def test_template_decks_are_not_listed_or_studyable(self):
+        template = Deck.objects.templates().first()
+        self.assertEqual(self.client.get(reverse("study:study", args=[template.id])).status_code, 404)
+        home = self.client.get(reverse("cards:home")).content.decode()
+        self.assertNotIn(f'href="{reverse("study:study", args=[template.id])}"', home)
+
+
+class CopyMigrationTests(TestCase):
+    """Migracja 0006 – istniejący użytkownicy dostają kopie, historia przechodzi na kopie."""
+
+    def test_migration_moves_history_to_copies(self):
+        import importlib
+
+        from django.apps import apps as global_apps
+        from django.utils import timezone
+
+        from study.models import SessionAnswer, StudySession
+
+        user = User.objects.create_user(username="x@example.com", email="x@example.com", password="x-Haslo-123")
+        Deck.objects.filter(owner=user).delete()  # stan sprzed zmiany: brak kopii
+        template = Deck.objects.templates().order_by("id").first()
+        card = template.cards.order_by("order", "id").first()
+        now = timezone.now()
+        session = StudySession.objects.create(
+            user=user, deck=template, started_at=now, ended_at=now, correct_count=1, start_direction="de_pl"
+        )
+        SessionAnswer.objects.create(session=session, card=card, was_correct=True, direction="de_pl")
+
+        module = importlib.import_module("cards.migrations.0006_copy_starter_decks_to_users")
+        module.forwards(global_apps, None)
+        module.forwards(global_apps, None)  # drugi raz nic nie dubluje
+
+        copy = Deck.objects.get(owner=user, source=template)
+        self.assertEqual(Deck.objects.filter(owner=user).count(), Deck.objects.templates().count())
+        session.refresh_from_db()
+        self.assertEqual(session.deck_id, copy.id)
+        answer = session.answers.get()
+        self.assertEqual(answer.card.deck_id, copy.id)
+        self.assertEqual(answer.card.german, card.german)

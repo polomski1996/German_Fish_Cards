@@ -1,36 +1,29 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Twoje zestawy — Deutsch Karten{% endblock %}
+{% block title %}Twoje zestawy — WhiteRabbit{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1 class="page-title">Twoje zestawy</h1>
-  <a class="btn btn--primary btn--small" href="{% url 'cards:deck_create' %}">+ Nowa kolekcja</a>
+  <a class="btn btn--primary btn--small" href="{% url 'cards:deck_create' %}">+ Nowy zestaw</a>
 </div>
 
-<section class="deck-section">
-  <h2 class="section-title">Moje kolekcje</h2>
-  {% if own_decks %}
-  <ul class="deck-list">
-    {% for deck in own_decks %}{% include "cards/_deck_item.html" %}{% endfor %}
-  </ul>
-  {% else %}
-  <div class="panel empty-panel">
-    <p>Stwórz własną kolekcję fiszek – z niemieckiego albo z dowolnej innej dziedziny.</p>
-    <a class="btn btn--primary" href="{% url 'cards:deck_create' %}">Utwórz pierwszą kolekcję</a>
-  </div>
-  {% endif %}
-</section>
+{% if decks %}
+<ul class="deck-list">
+  {% for deck in decks %}{% include "cards/_deck_item.html" %}{% endfor %}
+</ul>
+{% else %}
+<div class="panel empty-panel">
+  <p>Stwórz własny zestaw fiszek – z dowolnej dziedziny: języki, biologia, historia, cokolwiek.</p>
+  <a class="btn btn--primary" href="{% url 'cards:deck_create' %}">Utwórz pierwszy zestaw</a>
+</div>
+{% endif %}
 
-<section class="deck-section">
-  <h2 class="section-title">Gotowe zestawy</h2>
-  {% if system_decks %}
-  <ul class="deck-list">
-    {% for deck in system_decks %}{% include "cards/_deck_item.html" %}{% endfor %}
-  </ul>
-  {% else %}
-  <p class="empty">Nie ma jeszcze żadnych gotowych zestawów.</p>
-  {% endif %}
-</section>
+{% if missing_starters %}
+<form method="post" action="{% url 'cards:starter_restore' %}" class="restore">
+  {% csrf_token %}
+  <button type="submit" class="btn btn--ghost btn--small">↺ Przywróć usunięte gotowe zestawy ({{ missing_starters }})</button>
+</form>
+{% endif %}
 {% include "includes/_confirm_dialog.html" %}
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/collections.js' %}" defer></script>{% endblock %}

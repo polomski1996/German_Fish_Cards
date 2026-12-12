@@ -16,7 +16,7 @@
 </div>
 
 <section class="panel" id="lista-fiszek">
-  <h2>Fiszki w kolekcji ({{ cards|length }})</h2>
+  <h2>Fiszki w zestawie ({{ cards|length }})</h2>
   <form method="get" action="{% url 'cards:deck_edit' deck.id %}#lista-fiszek" class="search" role="search" data-card-search-form>
     <label for="card-search" class="visually-hidden">Szukaj fiszki</label>
     <input type="search" id="card-search" name="q" value="{{ q }}" placeholder="Szukaj fiszki…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" data-card-search>
@@ -57,7 +57,7 @@
           <form method="post" action="{% url 'cards:card_delete' card.id %}" id="usun-{{ card.id }}"
                 data-confirm
                 data-confirm-title="Usunąć tę fiszkę?"
-                data-confirm-text="„{{ card.german }}” zostanie trwale usunięta z kolekcji."
+                data-confirm-text="„{{ card.german }}” zostanie trwale usunięta z zestawu."
                 data-confirm-ok="Usuń fiszkę">
             {% csrf_token %}
             <input type="hidden" name="q" value="{{ q }}" data-q>
@@ -75,14 +75,14 @@
 {% include "cards/_card_add_panel.html" %}
 
 <section class="panel" id="lista-fiszek">
-  <h2>Fiszki w kolekcji (0)</h2>
-  <p class="muted">Kolekcja jest pusta. Dodaj pierwszą fiszkę powyżej.</p>
+  <h2>Fiszki w zestawie (0)</h2>
+  <p class="muted">Zestaw jest pusty. Dodaj pierwszą fiszkę powyżej.</p>
 </section>
 {% endif %}
 
 <section class="panel">
   <details class="disclosure disclosure--flush"{% if open_settings %} open{% endif %}>
-    <summary>Ustawienia kolekcji</summary>
+    <summary>Ustawienia zestawu</summary>
     <form method="post" action="{% url 'cards:deck_edit' deck.id %}" novalidate class="form">
       {% csrf_token %}
       {% include "includes/_form_errors.html" with form=deck_form %}
@@ -96,9 +96,9 @@
     </form>
     <a class="btn btn--ghost btn--block text-bad danger-link" href="{% url 'cards:deck_delete' deck.id %}"
        data-confirm
-       data-confirm-title="Usunąć kolekcję „{{ deck.name }}”?"
-       data-confirm-text="Trwale usuniesz kolekcję i wszystkie jej fiszki ({{ cards|length }}). Tej operacji nie można cofnąć."
-       data-confirm-ok="Tak, usuń trwale">Usuń kolekcję</a>
+       data-confirm-title="Usunąć zestaw „{{ deck.name }}”?"
+       data-confirm-text="Trwale usuniesz zestaw i wszystkie jego fiszki ({{ cards|length }}). Tej operacji nie można cofnąć."
+       data-confirm-ok="Tak, usuń trwale">Usuń zestaw</a>
   </details>
 </section>
 {% include "includes/_confirm_dialog.html" %}

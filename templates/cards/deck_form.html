@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Nowa kolekcja — Deutsch Karten{% endblock %}
+{% block title %}Nowy zestaw — WhiteRabbit{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1 class="page-title">Nowa kolekcja</h1>
+  <h1 class="page-title">Nowy zestaw</h1>
   <a class="btn btn--ghost btn--small" href="{% url 'cards:home' %}">← Zestawy</a>
 </div>
 <section class="panel">
@@ -15,7 +15,7 @@
       {% include "includes/_field.html" with field=form.front_label %}
       {% include "includes/_field.html" with field=form.back_label %}
     </div>
-    <button type="submit" class="btn btn--primary btn--block">Utwórz kolekcję</button>
+    <button type="submit" class="btn btn--primary btn--block">Utwórz zestaw</button>
   </form>
 </section>
 {% endblock %}

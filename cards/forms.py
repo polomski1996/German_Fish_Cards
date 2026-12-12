@@ -13,7 +13,7 @@ class DeckForm(forms.ModelForm):
         model = Deck
         fields = ["name", "description", "front_label", "back_label"]
         labels = {
-            "name": "Tytuł kolekcji",
+            "name": "Nazwa zestawu",
             "description": "Opis (opcjonalnie)",
             "front_label": "Przód fiszki",
             "back_label": "Tył fiszki",
@@ -29,7 +29,7 @@ class DeckForm(forms.ModelForm):
             "back_label": forms.TextInput(attrs={"autocomplete": "off"}),
         }
         error_messages = {
-            "name": {"required": "Podaj tytuł kolekcji."},
+            "name": {"required": "Podaj nazwę zestawu."},
             "front_label": {"required": "Podaj etykietę przodu."},
             "back_label": {"required": "Podaj etykietę tyłu."},
         }

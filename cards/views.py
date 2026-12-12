@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Count, F, Max, OuterRef, Subquery
+from django.db.models import Count, Max, OuterRef, Subquery
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -15,6 +15,7 @@ from study.models import StudySession
 
 from .forms import BulkCardsForm, CardForm, DeckForm
 from .models import Card, Deck
+from .services import copy_starter_decks
 
 
 @login_required
@@ -26,20 +27,23 @@ def home(request):
     decks = list(
         Deck.objects.available_for(request.user)
         .annotate(num_cards=Count("cards"), last_session_id=Subquery(latest_session))
-        .order_by(F("owner").asc(nulls_first=True), "id")
+        .order_by("id")
     )
     sessions = StudySession.objects.in_bulk([d.last_session_id for d in decks if d.last_session_id])
     for deck in decks:
         deck.last_session = sessions.get(deck.last_session_id)
-    return render(
-        request,
-        "cards/home.html",
-        {
-            "decks": decks,
-            "system_decks": [d for d in decks if d.is_system],
-            "own_decks": [d for d in decks if not d.is_system],
-        },
-    )
+    copied = {d.source_id for d in decks if d.source_id}
+    missing_starters = Deck.objects.templates().exclude(pk__in=copied).count()
+    return render(request, "cards/home.html", {"decks": decks, "missing_starters": missing_starters})
+
+
+@login_required
+@require_POST
+def starter_decks_restore(request):
+    copies = copy_starter_decks(request.user)
+    if copies:
+        messages.success(request, f"Przywrócono gotowe zestawy: {len(copies)}.")
+    return redirect("cards:home")
 
 
 @api_login_required
@@ -54,11 +58,11 @@ def deck_cards_api(request, deck_id):
     return response
 
 
-# ---------- Własne kolekcje użytkownika ----------
+# ---------- Własne zestawy użytkownika ----------
 
 
 def _own_deck(request, deck_id) -> Deck:
-    """Kolekcja zalogowanego użytkownika; zestawy systemowe i cudze dają 404."""
+    """Zestaw zalogowanego użytkownika; szablony i cudze zestawy dają 404."""
     return get_object_or_404(Deck, pk=deck_id, owner=request.user)
 
 
@@ -121,7 +125,7 @@ def deck_create(request):
         deck = form.save(commit=False)
         deck.owner = request.user
         deck.save()
-        messages.success(request, f"Utworzono kolekcję „{deck.name}”. Dodaj pierwsze fiszki.")
+        messages.success(request, f"Utworzono zestaw „{deck.name}”. Dodaj pierwsze fiszki.")
         return redirect("cards:deck_edit", deck_id=deck.id)
     return render(request, "cards/deck_form.html", {"form": form}, status=400 if form.errors else 200)
 
@@ -134,7 +138,7 @@ def deck_edit(request, deck_id):
         form = DeckForm(request.POST, instance=deck, prefix="deck")
         if form.is_valid():
             form.save()
-            messages.success(request, "Zapisano ustawienia kolekcji.")
+            messages.success(request, "Zapisano ustawienia zestawu.")
             return redirect("cards:deck_edit", deck_id=deck.id)
         deck.refresh_from_db()
         return _render_deck_edit(request, deck, deck_form=form, status=400)
@@ -148,7 +152,7 @@ def deck_delete(request, deck_id):
     if request.method == "POST":
         name = deck.name
         deck.delete()
-        messages.success(request, f"Usunięto kolekcję „{name}”.")
+        messages.success(request, f"Usunięto zestaw „{name}”.")
         return redirect("cards:home")
     return render(request, "cards/deck_confirm_delete.html", {"deck": deck, "card_count": deck.cards.count()})
 

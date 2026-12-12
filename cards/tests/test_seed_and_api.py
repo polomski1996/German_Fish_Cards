@@ -39,12 +39,14 @@ class DeckCardsApiTests(TestCase):
         response = self.client.get(self.url(self.system_deck.id))
         self.assertEqual(response.status_code, 401)
 
-    def test_system_deck(self):
+    def test_template_deck_is_404_but_own_copy_works(self):
         self.client.force_login(self.user)
-        response = self.client.get(self.url(self.system_deck.id))
+        self.assertEqual(self.client.get(self.url(self.system_deck.id)).status_code, 404)
+        copy = Deck.objects.get(owner=self.user, source=self.system_deck)
+        response = self.client.get(self.url(copy.id))
         self.assertEqual(response.status_code, 200)
         data = response.json()
-        self.assertEqual(data["deck"], {"id": self.system_deck.id, "name": self.system_deck.name})
+        self.assertEqual(data["deck"], {"id": copy.id, "name": self.system_deck.name})
         self.assertEqual(len(data["cards"]), 20)
         self.assertEqual(set(data["cards"][0]), {"id", "german", "polish"})
 

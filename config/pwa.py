@@ -12,7 +12,7 @@ from django.templatetags.static import static
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
-APP_NAME = "Deutsch Karten"
+APP_NAME = "WhiteRabbit"
 THEME_COLOR = "#1e3a8a"
 BACKGROUND_COLOR = "#f4f6fb"
 
@@ -36,8 +36,8 @@ SW_BYPASS_PREFIXES = ["/konto/", "/admin/"]
 def manifest(request):
     data = {
         "name": APP_NAME,
-        "short_name": "Karten",
-        "description": "Fiszki do nauki języka niemieckiego.",
+        "short_name": "WhiteRabbit",
+        "description": "Aplikacja do nauki z fiszek.",
         "lang": "pl",
         "dir": "ltr",
         "start_url": "/",

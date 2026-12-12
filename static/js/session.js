@@ -1,4 +1,4 @@
-/* Ekran sesji nauki – Deutsch Karten.
+/* Ekran sesji nauki – WhiteRabbit.
  * Czysty JS, bez zależności. Stan sesji trzymany w localStorage (odporny na zamknięcie aplikacji). */
 (function () {
   "use strict";
@@ -215,7 +215,7 @@
     el.backLang.textContent = dePl ? BACK_LABEL : FRONT_LABEL;
     el.frontText.textContent = dePl ? card.german : card.polish;
     el.backText.textContent = dePl ? card.polish : card.german;
-    // Dłuższe treści (np. definicje we własnych kolekcjach) dostają mniejszą czcionkę.
+    // Dłuższe treści (np. definicje we własnych zestawach) dostają mniejszą czcionkę.
     el.frontText.classList.toggle("is-long", el.frontText.textContent.length > 60);
     el.backText.classList.toggle("is-long", el.backText.textContent.length > 60);
     el.frontText.lang = dePl ? FRONT_LANG : BACK_LANG;
