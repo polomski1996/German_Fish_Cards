@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ deck.name }} — edycja{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">{{ deck.name }}</h1>
+    <p class="muted">{{ cards|length }} fiszek · {{ deck.front_label }} → {{ deck.back_label }}</p>
+  </div>
+  <a class="btn btn--ghost btn--small" href="{% url 'cards:home' %}">← Zestawy</a>
+</div>
+
+{% if cards %}
+<div class="actions actions--top">
+  <a class="btn btn--primary btn--block" href="{% url 'study:study' deck.id %}">Rozpocznij sesję</a>
+</div>
+{% endif %}
+
+<section class="panel" id="nowa-fiszka">
+  <h2>Dodaj fiszkę</h2>
+  <form method="post" action="{% url 'cards:card_add' deck.id %}" novalidate class="form">
+    {% csrf_token %}
+    {% include "includes/_form_errors.html" with form=card_form %}
+    <div class="field-row">
+      {% include "includes/_field.html" with field=card_form.german %}
+      {% include "includes/_field.html" with field=card_form.polish %}
+    </div>
+    <button type="submit" class="btn btn--primary btn--block">Dodaj fiszkę</button>
+    {% if just_added %}<p class="muted small form-note" role="status">Dodano. Wpisz kolejną fiszkę.</p>{% endif %}
+  </form>
+
+  <details class="disclosure"{% if bulk_form.errors %} open{% endif %}>
+    <summary>Dodaj wiele fiszek naraz</summary>
+    <form method="post" action="{% url 'cards:cards_bulk_add' deck.id %}" novalidate class="form">
+      {% csrf_token %}
+      {% include "includes/_field.html" with field=bulk_form.lines %}
+      <button type="submit" class="btn btn--secondary btn--block">Dodaj wszystkie</button>
+    </form>
+  </details>
+</section>
+
+<section class="panel" id="lista-fiszek">
+  <h2>Fiszki w kolekcji ({{ cards|length }})</h2>
+  {% if cards %}
+  <ul class="card-list">
+    {% for card in cards %}
+    <li class="card-row" id="fiszka-{{ card.id }}">
+      <div class="card-row__text">
+        <span class="card-row__front"{% if deck.is_language_deck %} lang="de"{% endif %}>{{ card.german }}</span>
+        <span class="card-row__back">{{ card.polish }}</span>
+      </div>
+      <div class="card-row__actions">
+        <a class="btn btn--ghost btn--small" href="{% url 'cards:card_edit' card.id %}" aria-label="Edytuj fiszkę: {{ card.german }}">Edytuj</a>
+        <form method="post" action="{% url 'cards:card_delete' card.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--ghost btn--small text-bad" aria-label="Usuń fiszkę: {{ card.german }}">Usuń</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Kolekcja jest pusta. Dodaj pierwszą fiszkę powyżej.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <details class="disclosure disclosure--flush"{% if open_settings %} open{% endif %}>
+    <summary>Ustawienia kolekcji</summary>
+    <form method="post" action="{% url 'cards:deck_edit' deck.id %}" novalidate class="form">
+      {% csrf_token %}
+      {% include "includes/_form_errors.html" with form=deck_form %}
+      {% include "includes/_field.html" with field=deck_form.name %}
+      {% include "includes/_field.html" with field=deck_form.description %}
+      <div class="field-row">
+        {% include "includes/_field.html" with field=deck_form.front_label %}
+        {% include "includes/_field.html" with field=deck_form.back_label %}
+      </div>
+      <button type="submit" class="btn btn--primary btn--block">Zapisz ustawienia</button>
+    </form>
+    <a class="btn btn--ghost btn--block text-bad danger-link" href="{% url 'cards:deck_delete' deck.id %}">Usuń kolekcję</a>
+  </details>
+</section>
+{% endblock %}

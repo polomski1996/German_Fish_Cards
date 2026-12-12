@@ -1,13 +1,17 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count, F, OuterRef, Subquery
+from django.db import transaction
+from django.db.models import Count, F, Max, OuterRef, Subquery
 from django.http import JsonResponse
-from django.shortcuts import render
-from django.views.decorators.http import require_GET
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from config.decorators import api_login_required
 from study.models import StudySession
 
-from .models import Deck
+from .forms import BulkCardsForm, CardForm, DeckForm
+from .models import Card, Deck
 
 
 @login_required
@@ -24,7 +28,15 @@ def home(request):
     sessions = StudySession.objects.in_bulk([d.last_session_id for d in decks if d.last_session_id])
     for deck in decks:
         deck.last_session = sessions.get(deck.last_session_id)
-    return render(request, "cards/home.html", {"decks": decks})
+    return render(
+        request,
+        "cards/home.html",
+        {
+            "decks": decks,
+            "system_decks": [d for d in decks if d.is_system],
+            "own_decks": [d for d in decks if not d.is_system],
+        },
+    )
 
 
 @api_login_required
@@ -37,3 +49,133 @@ def deck_cards_api(request, deck_id):
     response = JsonResponse({"deck": {"id": deck.id, "name": deck.name}, "cards": cards})
     response["Cache-Control"] = "no-store"
     return response
+
+
+# ---------- Własne kolekcje użytkownika ----------
+
+
+def _own_deck(request, deck_id) -> Deck:
+    """Kolekcja zalogowanego użytkownika; zestawy systemowe i cudze dają 404."""
+    return get_object_or_404(Deck, pk=deck_id, owner=request.user)
+
+
+def _own_card(request, card_id) -> Card:
+    return get_object_or_404(Card.objects.select_related("deck"), pk=card_id, deck__owner=request.user)
+
+
+def _next_order(deck: Deck) -> int:
+    current = deck.cards.aggregate(m=Max("order"))["m"]
+    return 0 if current is None else current + 1
+
+
+def _render_deck_edit(request, deck, *, deck_form=None, card_form=None, bulk_form=None, status=200):
+    just_added = request.GET.get("dodano") == "1"
+    if card_form is None:
+        card_form = CardForm(deck=deck, prefix="card")
+        if just_added:
+            card_form.fields["german"].widget.attrs["autofocus"] = True
+    context = {
+        "deck": deck,
+        "deck_form": deck_form or DeckForm(instance=deck, prefix="deck"),
+        "card_form": card_form,
+        "bulk_form": bulk_form or BulkCardsForm(prefix="bulk"),
+        "cards": deck.cards.order_by("order", "id"),
+        "just_added": just_added,
+        "open_settings": deck_form is not None and deck_form.errors,
+    }
+    return render(request, "cards/deck_edit.html", context, status=status)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def deck_create(request):
+    form = DeckForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        deck = form.save(commit=False)
+        deck.owner = request.user
+        deck.save()
+        messages.success(request, f"Utworzono kolekcję „{deck.name}”. Dodaj pierwsze fiszki.")
+        return redirect("cards:deck_edit", deck_id=deck.id)
+    return render(request, "cards/deck_form.html", {"form": form}, status=400 if form.errors else 200)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def deck_edit(request, deck_id):
+    deck = _own_deck(request, deck_id)
+    if request.method == "POST":
+        form = DeckForm(request.POST, instance=deck, prefix="deck")
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Zapisano ustawienia kolekcji.")
+            return redirect("cards:deck_edit", deck_id=deck.id)
+        deck.refresh_from_db()
+        return _render_deck_edit(request, deck, deck_form=form, status=400)
+    return _render_deck_edit(request, deck)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def deck_delete(request, deck_id):
+    deck = _own_deck(request, deck_id)
+    if request.method == "POST":
+        name = deck.name
+        deck.delete()
+        messages.success(request, f"Usunięto kolekcję „{name}”.")
+        return redirect("cards:home")
+    return render(request, "cards/deck_confirm_delete.html", {"deck": deck, "card_count": deck.cards.count()})
+
+
+@login_required
+@require_POST
+def card_add(request, deck_id):
+    deck = _own_deck(request, deck_id)
+    form = CardForm(request.POST, deck=deck, prefix="card")
+    if not form.is_valid():
+        return _render_deck_edit(request, deck, card_form=form, status=400)
+    card = form.save(commit=False)
+    card.deck = deck
+    card.order = _next_order(deck)
+    card.save()
+    return redirect(reverse("cards:deck_edit", args=[deck.id]) + "?dodano=1#nowa-fiszka")
+
+
+@login_required
+@require_POST
+def cards_bulk_add(request, deck_id):
+    deck = _own_deck(request, deck_id)
+    form = BulkCardsForm(request.POST, prefix="bulk")
+    if not form.is_valid():
+        return _render_deck_edit(request, deck, bulk_form=form, status=400)
+    pairs = form.cleaned_data["lines"]
+    with transaction.atomic():
+        start = _next_order(deck)
+        Card.objects.bulk_create(
+            Card(deck=deck, german=front, polish=back, order=start + i) for i, (front, back) in enumerate(pairs)
+        )
+    messages.success(request, f"Dodano fiszki: {len(pairs)}.")
+    return redirect(reverse("cards:deck_edit", args=[deck.id]) + "#lista-fiszek")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def card_edit(request, card_id):
+    card = _own_card(request, card_id)
+    form = CardForm(request.POST or None, instance=card, deck=card.deck)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Zapisano fiszkę.")
+        return redirect(reverse("cards:deck_edit", args=[card.deck_id]) + f"#fiszka-{card.id}")
+    return render(
+        request, "cards/card_form.html", {"form": form, "card": card, "deck": card.deck}, status=400 if form.errors else 200
+    )
+
+
+@login_required
+@require_POST
+def card_delete(request, card_id):
+    card = _own_card(request, card_id)
+    deck_id = card.deck_id
+    card.delete()
+    messages.success(request, "Usunięto fiszkę.")
+    return redirect(reverse("cards:deck_edit", args=[deck_id]) + "#lista-fiszek")

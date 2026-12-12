@@ -1,0 +1,26 @@
+{% load study_extras %}
+<li class="deck">
+  <div class="deck__body">
+    <h2 class="deck__name">{{ deck.name }}</h2>
+    {% if deck.description %}<p class="deck__desc">{{ deck.description }}</p>{% endif %}
+    <p class="deck__meta">
+      <span class="badge">{{ deck.card_count }} fiszek</span>
+      {% if not deck.is_language_deck %}<span class="badge">{{ deck.front_label }} → {{ deck.back_label }}</span>{% endif %}
+      {% if deck.last_session %}
+      <span class="deck__last">Ostatnio: {{ deck.last_session.accuracy|percent }} · {{ deck.last_session.duration_seconds|duration_short }}</span>
+      {% else %}
+      <span class="deck__last deck__last--new">Jeszcze nie ćwiczone</span>
+      {% endif %}
+    </p>
+  </div>
+  <div class="deck__actions">
+    {% if deck.card_count %}
+    <a class="btn btn--primary deck__start" href="{% url 'study:study' deck.id %}">Rozpocznij sesję</a>
+    {% elif deck.is_system %}
+    <span class="btn btn--disabled deck__start" aria-disabled="true">Brak fiszek</span>
+    {% endif %}
+    {% if not deck.is_system %}
+    <a class="btn {% if deck.card_count %}btn--secondary{% else %}btn--primary{% endif %} deck__edit" href="{% url 'cards:deck_edit' deck.id %}">{% if deck.card_count %}Edytuj{% else %}Dodaj fiszki{% endif %}</a>
+    {% endif %}
+  </div>
+</li>

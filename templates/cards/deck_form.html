@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Nowa kolekcja — Deutsch Karten{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Nowa kolekcja</h1>
+  <a class="btn btn--ghost btn--small" href="{% url 'cards:home' %}">← Zestawy</a>
+</div>
+<section class="panel">
+  <form method="post" novalidate class="form">
+    {% csrf_token %}
+    {% include "includes/_form_errors.html" %}
+    {% include "includes/_field.html" with field=form.name %}
+    {% include "includes/_field.html" with field=form.description %}
+    <div class="field-row">
+      {% include "includes/_field.html" with field=form.front_label %}
+      {% include "includes/_field.html" with field=form.back_label %}
+    </div>
+    <button type="submit" class="btn btn--primary btn--block">Utwórz kolekcję</button>
+  </form>
+</section>
+{% endblock %}

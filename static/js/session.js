@@ -10,6 +10,11 @@
   var CARDS_URL = root.dataset.cardsUrl;
   var SAVE_URL = root.dataset.saveUrl;
   var HOME_URL = root.dataset.homeUrl;
+  // Etykiety stron fiszki (DE/PL albo własne, np. „Pojęcie” / „Definicja”).
+  var FRONT_LABEL = root.dataset.frontLabel || "DE";
+  var BACK_LABEL = root.dataset.backLabel || "PL";
+  var FRONT_LANG = root.dataset.frontLang || "";
+  var BACK_LANG = root.dataset.backLang || "";
   var STATE_KEY = "karten:session:" + DECK_ID;
   var DIRECTION_KEY = "karten:direction";
   var STATE_VERSION = 1;
@@ -206,12 +211,15 @@
     var dePl = state.direction === "de_pl";
     setFlipped(false, animate);
     setRevealed(false);
-    el.frontLang.textContent = dePl ? "DE" : "PL";
-    el.backLang.textContent = dePl ? "PL" : "DE";
+    el.frontLang.textContent = dePl ? FRONT_LABEL : BACK_LABEL;
+    el.backLang.textContent = dePl ? BACK_LABEL : FRONT_LABEL;
     el.frontText.textContent = dePl ? card.german : card.polish;
     el.backText.textContent = dePl ? card.polish : card.german;
-    el.frontText.lang = dePl ? "de" : "pl";
-    el.backText.lang = dePl ? "pl" : "de";
+    // Dłuższe treści (np. definicje we własnych kolekcjach) dostają mniejszą czcionkę.
+    el.frontText.classList.toggle("is-long", el.frontText.textContent.length > 60);
+    el.backText.classList.toggle("is-long", el.backText.textContent.length > 60);
+    el.frontText.lang = dePl ? FRONT_LANG : BACK_LANG;
+    el.backText.lang = dePl ? BACK_LANG : FRONT_LANG;
     updateProgress();
   }
 

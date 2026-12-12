@@ -46,7 +46,7 @@
   <h2>Do powtórki ({{ wrong_cards|length }})</h2>
   <ul class="review">
     {% for card in wrong_cards %}
-    <li><span class="review__de" lang="de">{{ card.german }}</span><span class="review__pl">{{ card.polish }}</span></li>
+    <li><span class="review__de"{% if session.deck.is_language_deck %} lang="de"{% endif %}>{{ card.german }}</span><span class="review__pl">{{ card.polish }}</span></li>
     {% endfor %}
   </ul>
 </section>

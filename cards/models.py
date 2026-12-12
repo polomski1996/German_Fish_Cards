@@ -14,6 +14,18 @@ class DeckQuerySet(models.QuerySet):
 class Deck(models.Model):
     name = models.CharField("nazwa", max_length=120)
     description = models.TextField("opis", blank=True)
+    front_label = models.CharField(
+        "etykieta przodu",
+        max_length=20,
+        default="DE",
+        help_text="Krótki skrót pokazywany na przedniej stronie fiszki, np. DE, EN, Pojęcie.",
+    )
+    back_label = models.CharField(
+        "etykieta tyłu",
+        max_length=20,
+        default="PL",
+        help_text="Krótki skrót pokazywany na tylnej stronie fiszki, np. PL, Definicja.",
+    )
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         verbose_name="właściciel",
@@ -40,6 +52,14 @@ class Deck(models.Model):
         return self.owner_id is None
 
     @property
+    def is_language_deck(self) -> bool:
+        """Zestaw niemiecko-polski (etykiety DE/PL) – wtedy ustawiamy atrybuty lang."""
+        return (self.front_label, self.back_label) == ("DE", "PL")
+
+    def is_editable_by(self, user) -> bool:
+        return self.owner_id is not None and user.is_authenticated and self.owner_id == user.id
+
+    @property
     def card_count(self) -> int:
         # Korzysta z adnotacji, jeśli jest dostępna (unikamy N+1).
         annotated = getattr(self, "num_cards", None)
@@ -50,8 +70,10 @@ class Deck(models.Model):
 
 class Card(models.Model):
     deck = models.ForeignKey(Deck, verbose_name="zestaw", on_delete=models.CASCADE, related_name="cards")
-    german = models.CharField("niemiecki", max_length=255)
-    polish = models.CharField("polski", max_length=255)
+    # Nazwy pól zostają historyczne (german/polish); w kolekcjach użytkownika
+    # oznaczają po prostu przód i tył fiszki.
+    german = models.CharField("przód (niemiecki)", max_length=500)
+    polish = models.CharField("tył (polski)", max_length=500)
     order = models.PositiveIntegerField("kolejność", default=0)
     created_at = models.DateTimeField("utworzono", auto_now_add=True)
 

@@ -10,8 +10,8 @@
       <span class="progress" id="progress" aria-live="polite">0 / 0</span>
     </div>
     <div class="segmented" role="group" aria-label="Kierunek">
-      <button type="button" class="segmented__btn" data-direction="de_pl" aria-pressed="true">DE → PL</button>
-      <button type="button" class="segmented__btn" data-direction="pl_de" aria-pressed="false">PL → DE</button>
+      <button type="button" class="segmented__btn" data-direction="de_pl" aria-pressed="true">{{ deck.front_label }} → {{ deck.back_label }}</button>
+      <button type="button" class="segmented__btn" data-direction="pl_de" aria-pressed="false">{{ deck.back_label }} → {{ deck.front_label }}</button>
     </div>
     <button type="button" class="btn btn--ghost btn--small" id="end-btn">Zakończ</button>
   </div>
@@ -24,7 +24,11 @@
      data-deck-id="{{ deck.id }}"
      data-cards-url="{% url 'cards:api_deck_cards' deck.id %}"
      data-save-url="{% url 'study:api_create_session' %}"
-     data-home-url="{% url 'cards:home' %}">
+     data-home-url="{% url 'cards:home' %}"
+     data-front-label="{{ deck.front_label }}"
+     data-back-label="{{ deck.back_label }}"
+     data-front-lang="{% if deck.is_language_deck %}de{% endif %}"
+     data-back-lang="{% if deck.is_language_deck %}pl{% endif %}">
 
   <p class="session__deck">{{ deck.name }}</p>
 
@@ -34,12 +38,12 @@
     <button type="button" class="flashcard" id="flashcard" aria-label="Odwróć fiszkę">
       <span class="flashcard__inner">
         <span class="flashcard__face flashcard__face--front">
-          <span class="flashcard__lang" id="front-lang">DE</span>
+          <span class="flashcard__lang" id="front-lang">{{ deck.front_label }}</span>
           <span class="flashcard__text" id="front-text"></span>
           <span class="flashcard__hint">Stuknij, aby odwrócić</span>
         </span>
         <span class="flashcard__face flashcard__face--back">
-          <span class="flashcard__lang" id="back-lang">PL</span>
+          <span class="flashcard__lang" id="back-lang">{{ deck.back_label }}</span>
           <span class="flashcard__text" id="back-text"></span>
         </span>
       </span>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Edycja fiszki — {{ deck.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Edycja fiszki</h1>
+    <p class="muted">{{ deck.name }}</p>
+  </div>
+  <a class="btn btn--ghost btn--small" href="{% url 'cards:deck_edit' deck.id %}#fiszka-{{ card.id }}">← Kolekcja</a>
+</div>
+<section class="panel">
+  <form method="post" novalidate class="form">
+    {% csrf_token %}
+    {% include "includes/_form_errors.html" %}
+    {% for field in form %}{% include "includes/_field.html" %}{% endfor %}
+    <div class="actions">
+      <a class="btn btn--secondary btn--block" href="{% url 'cards:deck_edit' deck.id %}#fiszka-{{ card.id }}">Anuluj</a>
+      <button type="submit" class="btn btn--primary btn--block">Zapisz</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
