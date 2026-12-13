@@ -183,3 +183,4 @@ statyczne (CSS, JS, ikony) i stronę „Brak połączenia z internetem”. Stron
 i odpowiedzi API zawsze pobierane są z sieci. Wersja cache zmienia się automatycznie przy każdej zmianie
 plików statycznych. W trybie `DEBUG` statyki są pobierane najpierw z sieci (żeby zmiany CSS/JS były
 widoczne od razu).
+# Game_C-
