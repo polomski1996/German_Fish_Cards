@@ -1,4 +1,4 @@
-{% load study_extras %}
+{% load ui_icons %}{% load study_extras %}
 <li class="deck">
   <div class="deck__body">
     <div class="deck__head">
@@ -9,14 +9,14 @@
         </summary>
         <div class="menu__list">
           <a class="menu__item" href="{% url 'cards:deck_edit' deck.id %}">
-            <span aria-hidden="true">✏️</span> Edytuj zestaw
+            {% icon "edit" %} Edytuj zestaw
           </a>
           <a class="menu__item menu__item--danger" href="{% url 'cards:deck_delete' deck.id %}"
              data-confirm
              data-confirm-title="Usunąć zestaw „{{ deck.name }}”?"
              data-confirm-text="Trwale usuniesz zestaw i wszystkie jego fiszki ({{ deck.card_count }}). Tej operacji nie można cofnąć."
              data-confirm-ok="Tak, usuń trwale">
-            <span aria-hidden="true">🗑️</span> Usuń zestaw
+            {% icon "trash" %} Usuń zestaw
           </a>
         </div>
       </details>

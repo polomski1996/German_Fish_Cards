@@ -301,7 +301,8 @@ class SummaryAndHistoryViewTests(TestCase):
         self.assertNotIn(cards[0], review)
         self.assertEqual(set(review), set(cards[1:]))
         history = self.client.get(reverse("study:history"))
-        self.assertContains(history, f"✗ {len(cards) - 1}")
+        self.assertContains(history, 'title="Nietrafione"><svg class="icon icon--cross"')
+        self.assertContains(history, f"</svg> {len(cards) - 1}</span>")
 
     def test_study_page_for_foreign_deck_is_404(self):
         foreign_deck = Deck.objects.create(name="Cudzy", owner=self.other)

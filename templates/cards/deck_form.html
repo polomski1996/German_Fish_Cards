@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% load ui_icons %}
 {% block title %}Nowy zestaw — WhiteRabbit{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1 class="page-title">Nowy zestaw</h1>
-  <a class="btn btn--ghost btn--small" href="{% url 'cards:home' %}">← Zestawy</a>
+  <a class="btn btn--ghost btn--small btn--icon" href="{% url 'cards:home' %}">{% icon "back" %} Zestawy</a>
 </div>
 <section class="panel">
   <form method="post" novalidate class="form">

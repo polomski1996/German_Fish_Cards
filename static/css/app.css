@@ -1,6 +1,7 @@
 /* WhiteRabbit – jeden arkusz stylów dla całej aplikacji. Mobile-first. */
 
 :root {
+  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");
   color-scheme: light dark;
 
   /* WhiteRabbit: szałwiowa szarość, koral, musztardowy żółty, ciemna szarozieleń (wg referencji) */
@@ -874,8 +875,18 @@ body.is-session {
   list-style: none;
 }
 .disclosure > summary::-webkit-details-marker { display: none; }
-.disclosure > summary::before { content: "▸"; margin-right: 8px; }
-.disclosure[open] > summary::before { content: "▾"; }
+.disclosure > summary::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  margin-right: 10px;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-chevron) center / contain no-repeat;
+  mask: var(--icon-chevron) center / contain no-repeat;
+  transition: transform 0.15s;
+}
+.disclosure[open] > summary::before { transform: rotate(90deg); }
 
 .card-list { list-style: none; padding: 0; margin: 0; }
 
@@ -903,11 +914,13 @@ body.is-session {
 .card-item__summary::-webkit-details-marker { display: none; }
 .card-item__summary:hover { background: var(--surface-2); }
 .card-item__chevron::before {
-  content: "›";
+  content: "";
   display: inline-block;
-  font-size: 1.6rem;
-  line-height: 1;
-  color: var(--text-muted);
+  width: 18px;
+  height: 18px;
+  background-color: var(--text-muted);
+  -webkit-mask: var(--icon-chevron) center / contain no-repeat;
+  mask: var(--icon-chevron) center / contain no-repeat;
   transition: transform 0.15s;
 }
 .card-item[open] .card-item__chevron::before { transform: rotate(90deg); }
@@ -961,7 +974,8 @@ body.is-session {
 
 /* ---------- Offline ---------- */
 
-.offline-icon { font-size: 3rem; margin-bottom: 8px; }
+.offline-icon { color: var(--primary); margin-bottom: 8px; }
+.offline-icon .icon { width: 56px; height: 56px; vertical-align: 0; }
 
 /* =====================================================================
    WhiteRabbit – warstwa wyglądu (typografia, przyciski, karty, paski z kresek)
@@ -1192,3 +1206,17 @@ h2 { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.02em; }
 .page-head .btn--primary { background: var(--soft-yellow); }
 .page-head .btn--primary:hover:not(:disabled) { background: var(--soft-yellow-hover); }
 .theme-switch__btn[aria-pressed="true"] { background: var(--soft-yellow); color: var(--primary-text); }
+
+/* ---------- Własne ikony SVG (kanciasty styl jak logo) ---------- */
+
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+  vertical-align: -0.2em;
+}
+.btn--icon { gap: 6px; }
+.menu__item .icon { width: 20px; height: 20px; vertical-align: -0.25em; margin-right: 4px; }
+.history__stats .icon { width: 1em; height: 1em; vertical-align: -0.12em; }
+.celebrate-icon { color: var(--primary); margin-bottom: 4px; }
+.celebrate-icon .icon { width: 40px; height: 40px; vertical-align: 0; }

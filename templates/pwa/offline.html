@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load ui_icons %}
 {% block title %}Brak połączenia — WhiteRabbit{% endblock %}
 {% block header %}{% endblock %}
 {% block messages %}{% endblock %}
 {% block main_class %}page page--center{% endblock %}
 {% block content %}
 <section class="panel panel--narrow text-center">
-  <div class="offline-icon" aria-hidden="true">📡</div>
+  <div class="offline-icon">{% icon "offline" %}</div>
   <h1>Brak połączenia z internetem</h1>
   <p class="muted">Sprawdź połączenie i spróbuj ponownie. Rozpoczęta sesja nauki jest zapisana na tym urządzeniu.</p>
   <button type="button" class="btn btn--primary btn--block" onclick="location.reload()">Spróbuj ponownie</button>

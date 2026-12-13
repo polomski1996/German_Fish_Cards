@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load ui_icons %}
 {% load study_extras %}
 {% block title %}Historia — WhiteRabbit{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1 class="page-title">Historia sesji</h1>
-  <a class="btn btn--ghost btn--small" href="{% url 'cards:home' %}">← Zestawy</a>
+  <a class="btn btn--ghost btn--small btn--icon" href="{% url 'cards:home' %}">{% icon "back" %} Zestawy</a>
 </div>
 {% if sessions %}
 <p class="muted">Najnowsze sesje (maksymalnie 50).</p>
@@ -17,9 +18,9 @@
         <time class="history__date" datetime="{{ s.started_at|date:'c' }}">{{ s.started_at|date:"j E Y, H:i" }}</time>
       </div>
       <div class="history__stats">
-        <span title="Czas">⏱ {{ s.duration_seconds|duration_clock }}</span>
-        <span class="text-good" title="Trafione">✓ {{ s.correct_count }}</span>
-        <span class="text-bad" title="Nietrafione">✗ {{ s.missed_count }}</span>
+        <span title="Czas">{% icon "timer" %} {{ s.duration_seconds|duration_clock }}</span>
+        <span class="text-good" title="Trafione">{% icon "check" %} {{ s.correct_count }}</span>
+        <span class="text-bad" title="Nietrafione">{% icon "cross" %} {{ s.missed_count }}</span>
         <strong class="history__pct">{{ s.accuracy|percent }}</strong>
       </div>
     </a>

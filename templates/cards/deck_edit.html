@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ui_icons %}
 {% load static %}
 {% block title %}{{ deck.name }} — edycja{% endblock %}
 {% block content %}
@@ -7,7 +8,7 @@
     <h1 class="page-title">{{ deck.name }}</h1>
     <p class="muted">{{ cards|length }} fiszek · {{ deck.front_label }} → {{ deck.back_label }}</p>
   </div>
-  <a class="btn btn--ghost btn--small" href="{% url 'cards:home' %}">← Zestawy</a>
+  <a class="btn btn--ghost btn--small btn--icon" href="{% url 'cards:home' %}">{% icon "back" %} Zestawy</a>
 </div>
 
 {% if cards %}

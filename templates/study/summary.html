@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ui_icons %}
 {% load study_extras %}
 {% block title %}Podsumowanie sesji — WhiteRabbit{% endblock %}
 {% block content %}
@@ -51,7 +52,7 @@
   </ul>
 </section>
 {% elif session.missed_count == 0 %}
-<section class="panel text-center"><p>Wszystkie odpowiedzi trafione. Świetnie! 🎉</p></section>
+<section class="panel text-center"><div class="celebrate-icon">{% icon "celebrate" %}</div><p>Wszystkie odpowiedzi trafione. Świetnie!</p></section>
 {% endif %}
 
 <div class="actions">

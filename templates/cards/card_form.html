@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ui_icons %}
 {% load static %}
 {% block title %}Edycja fiszki — {{ deck.name }}{% endblock %}
 {% block content %}
@@ -7,7 +8,7 @@
     <h1 class="page-title">Edycja fiszki</h1>
     <p class="muted">{{ deck.name }}</p>
   </div>
-  <a class="btn btn--ghost btn--small" href="{{ back_url }}">← Zestaw</a>
+  <a class="btn btn--ghost btn--small btn--icon" href="{{ back_url }}">{% icon "back" %} Zestaw</a>
 </div>
 <section class="panel">
   <form method="post" novalidate class="form">
