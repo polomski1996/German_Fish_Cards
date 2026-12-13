@@ -3,32 +3,32 @@
 :root {
   color-scheme: light dark;
 
-  /* WhiteRabbit: stonowana paleta – szarość, blady pomarańcz, blady żółty, ciemniejsza szarość */
-  --bg: #d9d8cf;
-  --surface: #e5e3db;
-  --surface-2: #dddbd2;
-  --text: #3b3d38;
-  --text-muted: #696a62;
-  --border: #cac8be;
-  --primary: #e8ad8e;
-  --primary-hover: #e0a080;
-  --primary-text: #3b3d38;
-  --soft-yellow: #ead79a;
-  --soft-yellow-hover: #e3cd88;
-  --accent-deep: #c3c1b6;
-  --good: #4a4c46;
-  --good-hover: #3b3d38;
-  --good-soft: #d2d0c6;
-  --bad: #a35a3c;
-  --bad-hover: #e0a080;
-  --bad-soft: #f0dccf;
-  --focus: #cf8d6b;
-  --card-front: #ebe9e2;
-  --card-back: #eee5c8;
-  --tick-off: #c7c5bb;
-  --shadow: 0 1px 0 rgba(59, 61, 56, 0.04);
-  --shadow-pop: 0 12px 36px rgba(59, 61, 56, 0.14);
-  --overlay: rgba(59, 61, 56, 0.45);
+  /* WhiteRabbit: szałwiowa szarość, koral, musztardowy żółty, ciemna szarozieleń (wg referencji) */
+  --bg: #b8bba8;
+  --surface: #c3c6b4;
+  --surface-2: #adb09d;
+  --text: #22281e;
+  --text-muted: #4c5246;
+  --border: #a4a793;
+  --primary: #d9624a;
+  --primary-hover: #cd5740;
+  --primary-text: #1f241b;
+  --soft-yellow: #dabf58;
+  --soft-yellow-hover: #cfb34a;
+  --accent-deep: #4a5245;
+  --good: #3f463b;
+  --good-hover: #22281e;
+  --good-soft: #adb09d;
+  --bad: #9c3d2a;
+  --bad-hover: #cd5740;
+  --bad-soft: #e2b3a5;
+  --focus: #d9624a;
+  --card-front: #c8cbb9;
+  --card-back: #dabf58;
+  --tick-off: #a2a591;
+  --shadow: 0 1px 0 rgba(34, 40, 30, 0.05);
+  --shadow-pop: 0 12px 36px rgba(34, 40, 30, 0.22);
+  --overlay: rgba(34, 40, 30, 0.5);
 
   --radius: 28px;
   --radius-sm: 16px;
@@ -48,61 +48,61 @@
 /* Ciemny motyw: automatycznie (system) albo wybrany ręcznie w ustawieniach (html[data-theme]) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #2a2c28;
-    --surface: #33352f;
-    --surface-2: #3b3d37;
-    --text: #e2e0d5;
-    --text-muted: #a3a397;
-    --border: #44463f;
-    --primary: #d9a084;
-    --primary-hover: #e2ae94;
-    --primary-text: #2a2c28;
-    --soft-yellow: #d8c68e;
-    --soft-yellow-hover: #e0d09d;
-    --accent-deep: #55574f;
-    --good: #e2e0d5;
+    --bg: #2e332b;
+    --surface: #3a4036;
+    --surface-2: #434a3f;
+    --text: #e1e3d6;
+    --text-muted: #a8ad9c;
+    --border: #4b5246;
+    --primary: #d9624a;
+    --primary-hover: #e2725b;
+    --primary-text: #1f241b;
+    --soft-yellow: #d4ba57;
+    --soft-yellow-hover: #dcc469;
+    --accent-deep: #5f675a;
+    --good: #e1e3d6;
     --good-hover: #ffffff;
-    --good-soft: #3b3d37;
-    --bad: #e0a486;
-    --bad-hover: #e2ae94;
-    --bad-soft: #4a3b32;
-    --focus: #d9a084;
-    --card-front: #353731;
-    --card-back: #3d3c33;
-    --tick-off: #4b4d46;
+    --good-soft: #434a3f;
+    --bad: #ec8a74;
+    --bad-hover: #e2725b;
+    --bad-soft: #5a352c;
+    --focus: #dabf58;
+    --card-front: #3a4036;
+    --card-back: #5c5534;
+    --tick-off: #555c50;
     --shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
-    --shadow-pop: 0 14px 40px rgba(0, 0, 0, 0.4);
-    --overlay: rgba(20, 21, 19, 0.6);
+    --shadow-pop: 0 14px 40px rgba(0, 0, 0, 0.45);
+    --overlay: rgba(15, 18, 13, 0.6);
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #2a2c28;
-  --surface: #33352f;
-  --surface-2: #3b3d37;
-  --text: #e2e0d5;
-  --text-muted: #a3a397;
-  --border: #44463f;
-  --primary: #d9a084;
-  --primary-hover: #e2ae94;
-  --primary-text: #2a2c28;
-  --soft-yellow: #d8c68e;
-  --soft-yellow-hover: #e0d09d;
-  --accent-deep: #55574f;
-  --good: #e2e0d5;
+  --bg: #2e332b;
+  --surface: #3a4036;
+  --surface-2: #434a3f;
+  --text: #e1e3d6;
+  --text-muted: #a8ad9c;
+  --border: #4b5246;
+  --primary: #d9624a;
+  --primary-hover: #e2725b;
+  --primary-text: #1f241b;
+  --soft-yellow: #d4ba57;
+  --soft-yellow-hover: #dcc469;
+  --accent-deep: #5f675a;
+  --good: #e1e3d6;
   --good-hover: #ffffff;
-  --good-soft: #3b3d37;
-  --bad: #e0a486;
-  --bad-hover: #e2ae94;
-  --bad-soft: #4a3b32;
-  --focus: #d9a084;
-  --card-front: #353731;
-  --card-back: #3d3c33;
-  --tick-off: #4b4d46;
+  --good-soft: #434a3f;
+  --bad: #ec8a74;
+  --bad-hover: #e2725b;
+  --bad-soft: #5a352c;
+  --focus: #dabf58;
+  --card-front: #3a4036;
+  --card-back: #5c5534;
+  --tick-off: #555c50;
   --shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
-  --shadow-pop: 0 14px 40px rgba(0, 0, 0, 0.4);
-  --overlay: rgba(20, 21, 19, 0.6);
+  --shadow-pop: 0 14px 40px rgba(0, 0, 0, 0.45);
+  --overlay: rgba(15, 18, 13, 0.6);
 }
 
 :root[data-theme="light"] { color-scheme: light; }
@@ -1006,7 +1006,7 @@ h2 { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.02em; }
 .btn--secondary { background: transparent; color: var(--text); border-color: var(--text); }
 .btn--secondary:hover:not(:disabled) { background: var(--text); color: var(--bg); border-color: var(--text); }
 .btn--ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 7%, transparent); }
-/* Odpowiedzi: „Nie wiem” = blady pomarańcz, „Wiem” = blady żółty, ciemnoszary tekst */
+/* Odpowiedzi: „Nie wiem” = koral, „Wiem” = żółty, ciemny tekst */
 .btn--good { background: var(--soft-yellow); color: var(--primary-text); }
 .btn--good:hover:not(:disabled) { background: var(--soft-yellow-hover); }
 .btn--bad { background: var(--primary); color: var(--primary-text); }
@@ -1187,3 +1187,8 @@ h2 { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.02em; }
 .settings__sep { height: 1px; margin: 14px 0 10px; background: var(--border); border: 0; }
 .settings__menu form { margin: 0; }
 .settings__logout { width: 100%; justify-content: flex-start; padding-left: 4px; }
+
+/* Żółty akcent: „+ Nowy zestaw” i aktywny wybór motywu */
+.page-head .btn--primary { background: var(--soft-yellow); }
+.page-head .btn--primary:hover:not(:disabled) { background: var(--soft-yellow-hover); }
+.theme-switch__btn[aria-pressed="true"] { background: var(--soft-yellow); color: var(--primary-text); }
