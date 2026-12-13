@@ -16,6 +16,15 @@
   <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'icons/favicon-32.png' %}">
   <link rel="icon" type="image/svg+xml" href="{% static 'icons/icon.svg' %}">
+  <script>
+    /* Motyw wybrany w ustawieniach (localStorage) – ustawiany przed renderem, bez mignięcia. */
+    (function () {
+      try {
+        var t = localStorage.getItem("theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block head %}{% endblock %}
 </head>
@@ -30,10 +39,24 @@
       </a>
       <nav class="topbar__nav">
         <a class="btn btn--ghost btn--small" href="{% url 'study:history' %}">Historia</a>
-        <form method="post" action="{% url 'accounts:logout' %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn--ghost btn--small">Wyloguj</button>
-        </form>
+        <details class="settings" id="settings">
+          <summary class="btn btn--ghost btn--small settings__toggle" aria-label="Ustawienia" title="Ustawienia">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </summary>
+          <div class="settings__menu">
+            <span class="settings__label" id="theme-label">Motyw</span>
+            <div class="theme-switch" role="group" aria-labelledby="theme-label">
+              <button type="button" class="theme-switch__btn" data-theme-choice="light" aria-pressed="false">Jasny</button>
+              <button type="button" class="theme-switch__btn" data-theme-choice="dark" aria-pressed="false">Ciemny</button>
+              <button type="button" class="theme-switch__btn" data-theme-choice="auto" aria-pressed="false">Auto</button>
+            </div>
+            <hr class="settings__sep">
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn--ghost btn--small settings__logout">Wyloguj</button>
+            </form>
+          </div>
+        </details>
       </nav>
     </div>
   </header>
@@ -55,6 +78,61 @@
         navigator.serviceWorker.register("{% url 'service_worker' %}", { scope: "/" }).catch(function () {});
       });
     }
+  </script>
+  <script>
+    /* Ustawienia: przełączanie motywu (jasny / ciemny / auto) i zamykanie menu. */
+    (function () {
+      var root = document.documentElement;
+      var menu = document.getElementById("settings");
+      var COLORS = { light: "#d9d8cf", dark: "#2a2c28" };
+
+      function syncMetaThemeColor(choice) {
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+          if (m.dataset.media === undefined) m.dataset.media = m.getAttribute("media") || "";
+          var isDarkTag = m.dataset.media.indexOf("dark") > -1;
+          if (choice === "auto") {
+            m.setAttribute("media", m.dataset.media);
+            m.setAttribute("content", isDarkTag ? COLORS.dark : COLORS.light);
+          } else {
+            m.removeAttribute("media");
+            m.setAttribute("content", COLORS[choice]);
+          }
+        });
+      }
+
+      function apply(choice) {
+        if (choice === "light" || choice === "dark") root.setAttribute("data-theme", choice);
+        else { root.removeAttribute("data-theme"); choice = "auto"; }
+        document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.dataset.themeChoice === choice));
+        });
+        syncMetaThemeColor(choice);
+        return choice;
+      }
+
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      apply(saved);
+
+      document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var choice = apply(b.dataset.themeChoice);
+          try {
+            if (choice === "auto") localStorage.removeItem("theme");
+            else localStorage.setItem("theme", choice);
+          } catch (e) {}
+        });
+      });
+
+      if (menu) {
+        document.addEventListener("click", function (e) {
+          if (menu.open && !menu.contains(e.target)) menu.open = false;
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
+        });
+      }
+    })();
   </script>
   {% block scripts %}{% endblock %}
 </body>
