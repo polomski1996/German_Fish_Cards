@@ -6,7 +6,8 @@
   {% csrf_token %}
   {% include "includes/_form_errors.html" %}
   {% for field in form %}{% include "includes/_field.html" %}{% endfor %}
+  {% if form.email.value and form.errors.email and form.email.errors.as_data.0.code == "inactive" %}<p class="auth-links"><a href="{% url 'accounts:resend_activation' %}?email={{ form.email.value|urlencode }}">Wyślij link aktywacyjny ponownie</a></p>{% endif %}
   <button type="submit" class="btn btn--primary btn--block">Zarejestruj się</button>
 </form>
-<p class="auth-links">Masz już konto? <a href="{% url 'accounts:login' %}">Zaloguj się</a></p>
+<p class="auth-links">Po rejestracji wyślemy Ci mail z linkiem aktywacyjnym.<br>Masz już konto? <a href="{% url 'accounts:login' %}">Zaloguj się</a></p>
 {% endblock %}

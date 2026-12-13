@@ -5,6 +5,7 @@
 <form method="post" novalidate class="form">
   {% csrf_token %}
   {% include "includes/_form_errors.html" %}
+  {% if resend_url %}<p class="auth-links"><a href="{{ resend_url }}">Wyślij link aktywacyjny ponownie</a></p>{% endif %}
   {% for field in form %}{% include "includes/_field.html" %}{% endfor %}
   <input type="hidden" name="next" value="{{ next }}">
   <button type="submit" class="btn btn--primary btn--block">Zaloguj się</button>

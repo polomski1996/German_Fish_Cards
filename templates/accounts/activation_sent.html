@@ -1,0 +1,11 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}Sprawdź skrzynkę — WhiteRabbit{% endblock %}
+{% block panel %}
+<h1>Sprawdź skrzynkę</h1>
+<p>Wysłaliśmy link aktywacyjny{% if email %} na adres <strong>{{ email }}</strong>{% endif %}. Kliknij go, żeby aktywować konto i zacząć naukę.</p>
+<p class="field__help">Nie widzisz maila? Zajrzyj do folderu Spam lub Oferty.</p>
+<p class="auth-links">
+  <a href="{% url 'accounts:resend_activation' %}{% if email %}?email={{ email|urlencode }}{% endif %}">Wyślij link ponownie</a><br>
+  <a href="{% url 'accounts:login' %}">Wróć do logowania</a>
+</p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% autoescape off %}Cześć!
+
+Dziękujemy za rejestrację w aplikacji WhiteRabbit ({{ email }}).
+Aby aktywować konto, otwórz link:
+
+{{ activation_url }}
+
+Link jest ważny przez 3 dni. Jeśli to nie Ty, zignoruj tę wiadomość.
+{% endautoescape %}

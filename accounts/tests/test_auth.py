@@ -13,13 +13,19 @@ class RegistrationTests(TestCase):
         data.update(overrides)
         return self.client.post(reverse("accounts:register"), data)
 
-    def test_register_creates_user_and_logs_in(self):
+    def test_register_creates_inactive_user_and_sends_activation_email(self):
         response = self.post()
-        self.assertRedirects(response, reverse("cards:home"))
+        self.assertRedirects(response, reverse("accounts:activation_sent"))
         user = User.objects.get()
         self.assertEqual(user.username, "nowy@example.com")
         self.assertEqual(user.email, "nowy@example.com")
-        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+        self.assertFalse(user.is_active)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["nowy@example.com"])
+        self.assertIn("/konto/aktywacja/", mail.outbox[0].body)
+        page = self.client.get(reverse("accounts:activation_sent"))
+        self.assertContains(page, "nowy@example.com")
 
     def test_duplicate_email_case_insensitive(self):
         User.objects.create_user(username="nowy@example.com", email="nowy@example.com", password=PASSWORD)
@@ -38,6 +44,124 @@ class RegistrationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.exists())
         self.assertContains(response, "field__error")
+
+
+def activation_link(message):
+    import re
+
+    return re.search(r"https?://[^/\s]+(/konto/aktywacja/\S+/)", message.body).group(1)
+
+
+class ActivationTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+
+    def register(self, email="nowy@example.com"):
+        self.client.post(reverse("accounts:register"), {"email": email, "password1": PASSWORD, "password2": PASSWORD})
+        return User.objects.get(email=email)
+
+    def test_activation_link_activates_and_logs_in(self):
+        user = self.register()
+        response = self.client.get(activation_link(mail.outbox[0]))
+        self.assertRedirects(response, reverse("cards:home"))
+        user.refresh_from_db()
+        self.assertTrue(user.is_active)
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+
+    def test_activation_link_works_only_once(self):
+        self.register()
+        link = activation_link(mail.outbox[0])
+        self.client.get(link)
+        self.client.post(reverse("accounts:logout"))
+        response = self.client.get(link)
+        self.assertRedirects(response, reverse("accounts:login"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_invalid_token_shows_resend_form(self):
+        user = self.register()
+        link = activation_link(mail.outbox[0])
+        bad = link.rstrip("/").rsplit("/", 1)[0] + "/zly-token/"
+        response = self.client.get(bad)
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "Link wygasł", status_code=400)
+        user.refresh_from_db()
+        self.assertFalse(user.is_active)
+
+    def test_garbage_uid(self):
+        response = self.client.get(reverse("accounts:activate", kwargs={"uidb64": "xxx", "token": "abc-def"}))
+        self.assertEqual(response.status_code, 400)
+
+    def test_login_inactive_explains_and_offers_resend(self):
+        self.register()
+        response = self.client.post(reverse("accounts:login"), {"username": "nowy@example.com", "password": PASSWORD})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Konto nie zostało jeszcze aktywowane")
+        self.assertContains(response, reverse("accounts:resend_activation") + "?email=nowy%40example.com")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_login_inactive_wrong_password_gives_generic_error(self):
+        self.register()
+        response = self.client.post(reverse("accounts:login"), {"username": "nowy@example.com", "password": "zle"})
+        self.assertContains(response, "Nieprawidłowy e-mail lub hasło.")
+        self.assertNotContains(response, "aktywowane")
+
+    def test_resend_sends_new_link_and_new_link_works(self):
+        from django.core.cache import cache
+
+        user = self.register()
+        cache.clear()  # pomiń limit 60 s
+        response = self.client.post(reverse("accounts:resend_activation"), {"email": "NOWY@example.com"})
+        self.assertRedirects(response, reverse("accounts:activation_sent"))
+        self.assertEqual(len(mail.outbox), 2)
+        self.client.get(activation_link(mail.outbox[1]))
+        user.refresh_from_db()
+        self.assertTrue(user.is_active)
+
+    def test_resend_is_rate_limited(self):
+        self.register()
+        self.client.post(reverse("accounts:resend_activation"), {"email": "nowy@example.com"})
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_resend_unknown_or_active_email_same_response_no_mail(self):
+        User.objects.create_user(username="ala@example.com", email="ala@example.com", password=PASSWORD)
+        for email in ["nikt@example.com", "ala@example.com"]:
+            response = self.client.post(reverse("accounts:resend_activation"), {"email": email})
+            self.assertRedirects(response, reverse("accounts:activation_sent"))
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_register_again_with_pending_email_points_to_resend(self):
+        self.register()
+        response = self.client.post(
+            reverse("accounts:register"), {"email": "nowy@example.com", "password1": PASSWORD, "password2": PASSWORD}
+        )
+        self.assertContains(response, "czeka na aktywację")
+        self.assertContains(response, reverse("accounts:resend_activation"))
+        self.assertEqual(User.objects.count(), 1)
+
+    def test_smtp_failure_does_not_break_registration(self):
+        from unittest import mock
+
+        with mock.patch("accounts.activation.send_mail", side_effect=OSError("smtp down")):
+            response = self.client.post(
+                reverse("accounts:register"),
+                {"email": "nowy@example.com", "password1": PASSWORD, "password2": PASSWORD},
+            )
+        self.assertRedirects(response, reverse("accounts:activation_sent"))
+        self.assertFalse(User.objects.get().is_active)
+
+    def test_existing_users_stay_active(self):
+        """Konta tworzone poza rejestracją (np. istniejące, createsuperuser) są aktywne – brak migracji."""
+        user = User.objects.create_user(username="stary@example.com", email="stary@example.com", password=PASSWORD)
+        self.assertTrue(user.is_active)
+        response = self.client.post(reverse("accounts:login"), {"username": "stary@example.com", "password": PASSWORD})
+        self.assertRedirects(response, reverse("cards:home"))
+
+    def test_activation_pages_bypass_service_worker(self):
+        self.assertTrue(reverse("accounts:resend_activation").startswith("/konto/"))
+        self.assertTrue(reverse("accounts:activation_sent").startswith("/konto/"))
+        self.assertTrue(reverse("accounts:activate", kwargs={"uidb64": "a", "token": "b"}).startswith("/konto/"))
 
 
 class LoginLogoutTests(TestCase):
@@ -98,7 +222,13 @@ class LoginRequiredTests(TestCase):
             )
 
     def test_public_pages(self):
-        for name in ["accounts:login", "accounts:register", "accounts:password_reset"]:
+        for name in [
+            "accounts:login",
+            "accounts:register",
+            "accounts:password_reset",
+            "accounts:resend_activation",
+            "accounts:activation_sent",
+        ]:
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
 
     def test_session_cookie_age_30_days(self):

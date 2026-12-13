@@ -1,0 +1,12 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}Link wygasł — WhiteRabbit{% endblock %}
+{% block panel %}
+<h1>Link wygasł</h1>
+<p>Ten link aktywacyjny jest nieprawidłowy albo stracił ważność. Podaj swój adres, a wyślemy nowy.</p>
+<form method="post" action="{% url 'accounts:resend_activation' %}" novalidate class="form">
+  {% csrf_token %}
+  {% for field in form %}{% include "includes/_field.html" %}{% endfor %}
+  <button type="submit" class="btn btn--primary btn--block">Wyślij nowy link</button>
+</form>
+<p class="auth-links"><a href="{% url 'accounts:login' %}">Wróć do logowania</a></p>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "accounts/_auth_base.html" %}
+{% block title %}Wyślij link aktywacyjny — WhiteRabbit{% endblock %}
+{% block panel %}
+<h1>Wyślij link ponownie</h1>
+<p>Podaj adres e-mail konta, a wyślemy nowy link aktywacyjny.</p>
+<form method="post" novalidate class="form">
+  {% csrf_token %}
+  {% include "includes/_form_errors.html" %}
+  {% for field in form %}{% include "includes/_field.html" %}{% endfor %}
+  <button type="submit" class="btn btn--primary btn--block">Wyślij link</button>
+</form>
+<p class="auth-links"><a href="{% url 'accounts:login' %}">Wróć do logowania</a></p>
+{% endblock %}
