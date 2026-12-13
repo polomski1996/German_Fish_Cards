@@ -3,30 +3,32 @@
 :root {
   color-scheme: light dark;
 
-  /* WhiteRabbit: ciepły „papier”, czarna typografia, jeden akcent */
-  --bg: #e3e0d8;
-  --surface: #f1eee8;
-  --surface-2: #e8e4dc;
-  --text: #121211;
-  --text-muted: #6d6960;
-  --border: #d2cdc3;
-  --primary: #f03a17;
-  --primary-hover: #d42f0f;
-  --primary-text: #ffffff;
-  --accent-deep: #a9260d;
-  --good: #121211;
-  --good-hover: #000000;
-  --good-soft: #dcd8cf;
-  --bad: #f03a17;
-  --bad-hover: #d42f0f;
-  --bad-soft: #f6d8cd;
-  --focus: #f03a17;
-  --card-front: #f6f4ef;
-  --card-back: #ebe7df;
-  --tick-off: #cbc6bb;
-  --shadow: 0 1px 0 rgba(18, 18, 17, 0.04);
-  --shadow-pop: 0 12px 36px rgba(18, 18, 17, 0.16);
-  --overlay: rgba(18, 18, 17, 0.5);
+  /* WhiteRabbit: stonowana paleta – szarość, blady pomarańcz, blady żółty, ciemniejsza szarość */
+  --bg: #d9d8cf;
+  --surface: #e5e3db;
+  --surface-2: #dddbd2;
+  --text: #3b3d38;
+  --text-muted: #696a62;
+  --border: #cac8be;
+  --primary: #e8ad8e;
+  --primary-hover: #e0a080;
+  --primary-text: #3b3d38;
+  --soft-yellow: #ead79a;
+  --soft-yellow-hover: #e3cd88;
+  --accent-deep: #c3c1b6;
+  --good: #4a4c46;
+  --good-hover: #3b3d38;
+  --good-soft: #d2d0c6;
+  --bad: #a35a3c;
+  --bad-hover: #e0a080;
+  --bad-soft: #f0dccf;
+  --focus: #cf8d6b;
+  --card-front: #ebe9e2;
+  --card-back: #eee5c8;
+  --tick-off: #c7c5bb;
+  --shadow: 0 1px 0 rgba(59, 61, 56, 0.04);
+  --shadow-pop: 0 12px 36px rgba(59, 61, 56, 0.14);
+  --overlay: rgba(59, 61, 56, 0.45);
 
   --radius: 28px;
   --radius-sm: 16px;
@@ -45,29 +47,31 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0e0e0d;
-    --surface: #1a1917;
-    --surface-2: #252320;
-    --text: #f1eee8;
-    --text-muted: #9a958b;
-    --border: #312e2a;
-    --primary: #ff4a24;
-    --primary-hover: #ff6a4a;
-    --primary-text: #120a07;
-    --accent-deep: #8f2410;
-    --good: #f1eee8;
+    --bg: #2a2c28;
+    --surface: #33352f;
+    --surface-2: #3b3d37;
+    --text: #e2e0d5;
+    --text-muted: #a3a397;
+    --border: #44463f;
+    --primary: #d9a084;
+    --primary-hover: #e2ae94;
+    --primary-text: #2a2c28;
+    --soft-yellow: #d8c68e;
+    --soft-yellow-hover: #e0d09d;
+    --accent-deep: #55574f;
+    --good: #e2e0d5;
     --good-hover: #ffffff;
-    --good-soft: #2a2825;
-    --bad: #ff4a24;
-    --bad-hover: #ff6a4a;
-    --bad-soft: #3a1a12;
-    --focus: #ff4a24;
-    --card-front: #1d1c1a;
-    --card-back: #272522;
-    --tick-off: #3a3732;
-    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
-    --shadow-pop: 0 14px 40px rgba(0, 0, 0, 0.55);
-    --overlay: rgba(0, 0, 0, 0.65);
+    --good-soft: #3b3d37;
+    --bad: #e0a486;
+    --bad-hover: #e2ae94;
+    --bad-soft: #4a3b32;
+    --focus: #d9a084;
+    --card-front: #353731;
+    --card-back: #3d3c33;
+    --tick-off: #4b4d46;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+    --shadow-pop: 0 14px 40px rgba(0, 0, 0, 0.4);
+    --overlay: rgba(20, 21, 19, 0.6);
   }
 }
 
@@ -970,12 +974,12 @@ h2 { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.02em; }
 .btn--secondary { background: transparent; color: var(--text); border-color: var(--text); }
 .btn--secondary:hover:not(:disabled) { background: var(--text); color: var(--bg); border-color: var(--text); }
 .btn--ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 7%, transparent); }
-.btn--good { color: var(--bg); }
-.btn--bad, .btn--primary { color: var(--primary-text); }
-@media (prefers-color-scheme: dark) {
-  .btn--good { color: var(--bg); }
-  .btn--bad { color: var(--primary-text); }
-}
+/* Odpowiedzi: „Nie wiem” = blady pomarańcz, „Wiem” = blady żółty, ciemnoszary tekst */
+.btn--good { background: var(--soft-yellow); color: var(--primary-text); }
+.btn--good:hover:not(:disabled) { background: var(--soft-yellow-hover); }
+.btn--bad { background: var(--primary); color: var(--primary-text); }
+.btn--bad:hover:not(:disabled) { background: var(--primary-hover); }
+.btn--primary { color: var(--primary-text); }
 
 /* Karty i panele: płaskie, mocno zaokrąglone */
 .panel, .deck, .history__item, .modal__box, .dialog {
@@ -1076,7 +1080,8 @@ h2 { font-size: 1.3rem; font-weight: 750; letter-spacing: -0.02em; }
 .flashcard__text { font-family: var(--font-display); font-weight: 750; letter-spacing: -0.03em; }
 .flashcard__hint { font-family: var(--mono); font-size: 0.78rem; }
 .btn--answer { border-radius: 999px; min-height: 64px; font-size: 1.2rem; }
-.btn--good.btn--answer { background: var(--text); color: var(--bg); }
+.btn--good.btn--answer { background: var(--soft-yellow); color: var(--primary-text); }
+.btn--good.btn--answer:hover:not(:disabled) { background: var(--soft-yellow-hover); }
 
 /* ---------- Podsumowanie: pierścień jak wykres kołowy ---------- */
 .score__ring {
