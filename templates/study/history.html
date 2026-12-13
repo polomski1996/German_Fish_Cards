@@ -19,7 +19,7 @@
       <div class="history__stats">
         <span title="Czas">⏱ {{ s.duration_seconds|duration_clock }}</span>
         <span class="text-good" title="Trafione">✓ {{ s.correct_count }}</span>
-        <span class="text-bad" title="Nietrafione">✗ {{ s.wrong_count }}</span>
+        <span class="text-bad" title="Nietrafione">✗ {{ s.missed_count }}</span>
         <strong class="history__pct">{{ s.accuracy|percent }}</strong>
       </div>
     </a>

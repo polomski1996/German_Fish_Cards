@@ -112,6 +112,7 @@ def create_study_session(user, payload) -> StudySession:
             duration_seconds=round((ended_at - started_at).total_seconds()),
             correct_count=correct,
             wrong_count=len(answers) - correct,
+            deck_card_count=len(deck_card_ids),
             start_direction=start_direction,
         )
         SessionAnswer.objects.bulk_create(
@@ -170,7 +171,8 @@ class SessionComparison:
 
 
 def _raw_accuracy(session: StudySession) -> float:
-    return session.correct_count * 100 / session.total if session.total else 0.0
+    questions = session.question_count
+    return session.correct_count * 100 / questions if questions else 0.0
 
 
 def _raw_avg_seconds(session: StudySession) -> float:

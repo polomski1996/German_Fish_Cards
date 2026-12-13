@@ -10,14 +10,14 @@
 </div>
 
 <section class="score panel">
-  <div class="score__ring" style="--pct: {{ session.accuracy|floatformat:'0' }}" role="img" aria-label="Skuteczność {{ session.accuracy|percent }}">
+  <div class="score__ring" style="--pct: {{ session.accuracy|floatformat:'0' }}" role="img" aria-label="Wynik {{ session.accuracy|percent }}: {{ session.correct_count }} z {{ session.question_count }} fiszek">
     <span>{{ session.accuracy|percent }}</span>
   </div>
   <dl class="stats">
     <div><dt>Czas</dt><dd>{{ session.duration_seconds|duration_clock }}</dd></div>
-    <div><dt>Fiszki</dt><dd>{{ session.total }}</dd></div>
+    <div><dt>Fiszki</dt><dd>{{ session.question_count }}</dd></div>
     <div><dt>Trafione</dt><dd class="text-good">{{ session.correct_count }}</dd></div>
-    <div><dt>Nietrafione</dt><dd class="text-bad">{{ session.wrong_count }}</dd></div>
+    <div><dt>Nietrafione</dt><dd class="text-bad">{{ session.missed_count }}</dd></div>
     <div><dt>Średnio na fiszkę</dt><dd>{{ session.avg_seconds_per_card|pl_decimal }} s</dd></div>
   </dl>
 </section>
@@ -50,7 +50,7 @@
     {% endfor %}
   </ul>
 </section>
-{% elif session.wrong_count == 0 %}
+{% elif session.missed_count == 0 %}
 <section class="panel text-center"><p>Wszystkie odpowiedzi trafione. Świetnie! 🎉</p></section>
 {% endif %}
 

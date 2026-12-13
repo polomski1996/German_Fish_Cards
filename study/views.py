@@ -1,6 +1,7 @@
 import json
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -51,7 +52,11 @@ def summary(request, session_id):
     wrong_card_ids = list(
         session.answers.filter(was_correct=False, card__isnull=False).values_list("card_id", flat=True)
     )
-    wrong_cards = Card.objects.filter(id__in=set(wrong_card_ids)).order_by("order", "id")
+    missed = Q(id__in=set(wrong_card_ids))
+    if session.deck_id and session.unanswered_count:
+        # pominięte fiszki (bez odpowiedzi) też trafiają do powtórki
+        missed |= Q(deck_id=session.deck_id, created_at__lte=session.ended_at) & ~Q(answers__session=session)
+    wrong_cards = Card.objects.filter(missed).distinct().order_by("order", "id")
     return render(
         request,
         "study/summary.html",

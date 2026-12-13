@@ -21,6 +21,10 @@ class StudySession(models.Model):
     duration_seconds = models.PositiveIntegerField("czas trwania (s)", default=0)
     correct_count = models.PositiveIntegerField("trafione", default=0)
     wrong_count = models.PositiveIntegerField("nietrafione", default=0)
+    deck_card_count = models.PositiveIntegerField(
+        "fiszek w zestawie", null=True, blank=True,
+        help_text="Liczba fiszek w zestawie w chwili zapisu sesji (pominięte liczą się jako nieznane).",
+    )
     start_direction = models.CharField("kierunek startowy", max_length=5, choices=DIRECTION_CHOICES)
 
     class Meta:
@@ -38,11 +42,25 @@ class StudySession(models.Model):
         return self.correct_count + self.wrong_count
 
     @property
+    def question_count(self) -> int:
+        """Liczba wszystkich pytań sesji: fiszki w zestawie, także te bez odpowiedzi."""
+        return max(self.deck_card_count or 0, self.total)
+
+    @property
+    def unanswered_count(self) -> int:
+        return self.question_count - self.total
+
+    @property
+    def missed_count(self) -> int:
+        """Nietrafione razem z pominiętymi (brak odpowiedzi = nie znam)."""
+        return self.wrong_count + self.unanswered_count
+
+    @property
     def accuracy(self) -> float:
-        """Skuteczność w procentach (0, gdy brak odpowiedzi)."""
-        if self.total == 0:
+        """Wynik w procentach: trafione / wszystkie fiszki zestawu (0, gdy brak pytań)."""
+        if self.question_count == 0:
             return 0.0
-        return round(self.correct_count * 100 / self.total, 1)
+        return round(self.correct_count * 100 / self.question_count, 1)
 
     @property
     def avg_seconds_per_card(self) -> float:

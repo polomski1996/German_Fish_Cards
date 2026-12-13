@@ -13,8 +13,9 @@ from study.services import compare_sessions, compare_with_previous
 User = get_user_model()
 
 
-def make_session(user, deck, *, started_at, duration, correct, wrong):
+def make_session(user, deck, *, started_at, duration, correct, wrong, deck_card_count=None):
     return StudySession.objects.create(
+        deck_card_count=deck_card_count,
         user=user,
         deck=deck,
         started_at=started_at,
@@ -69,7 +70,9 @@ class CreateSessionApiTests(TestCase):
         self.assertEqual(session.correct_count, 3)
         self.assertEqual(session.wrong_count, 1)
         self.assertEqual(session.total, 4)
-        self.assertEqual(session.accuracy, 75.0)
+        self.assertEqual(session.deck_card_count, self.deck.cards.count())
+        self.assertEqual(session.question_count, self.deck.cards.count())
+        self.assertEqual(session.accuracy, round(3 * 100 / self.deck.cards.count(), 1))
         self.assertEqual(session.avg_seconds_per_card, 25.0)
         self.assertEqual(SessionAnswer.objects.filter(session=session).count(), 4)
         self.assertEqual(SessionAnswer.objects.filter(direction="pl_de").count(), 2)
@@ -211,6 +214,23 @@ class ComparisonTests(TestCase):
         curr = make_session(self.user, self.deck, started_at=self.t0, duration=10, correct=1, wrong=0)
         self.assertTrue(compare_sessions(curr, None).is_first)
 
+    def test_accuracy_counts_unanswered_cards_as_wrong(self):
+        s = StudySession(correct_count=12, wrong_count=3, deck_card_count=20, duration_seconds=60)
+        self.assertEqual(s.question_count, 20)
+        self.assertEqual(s.unanswered_count, 5)
+        self.assertEqual(s.missed_count, 8)
+        self.assertEqual(s.accuracy, 60.0)
+        self.assertEqual(s.avg_seconds_per_card, 4.0)  # czas liczony na udzieloną odpowiedź
+
+    def test_accuracy_without_deck_size_falls_back_to_answers(self):
+        s = StudySession(correct_count=3, wrong_count=1, deck_card_count=None)
+        self.assertEqual(s.accuracy, 75.0)
+
+    def test_comparison_uses_all_questions(self):
+        make_session(self.user, self.deck, started_at=self.t0, duration=100, correct=10, wrong=0, deck_card_count=20)  # 50%
+        curr = make_session(self.user, self.deck, started_at=self.t0 + timedelta(hours=1), duration=100, correct=14, wrong=6, deck_card_count=20)  # 70%
+        self.assertEqual(compare_with_previous(curr).accuracy_label, "+20 p.p.")
+
     def test_empty_session_properties(self):
         s = StudySession(correct_count=0, wrong_count=0, duration_seconds=30)
         self.assertEqual(s.total, 0)
@@ -260,6 +280,28 @@ class SummaryAndHistoryViewTests(TestCase):
         self.client.force_login(self.user)
         response = self.client.get(reverse("cards:home"))
         self.assertContains(response, "Ostatnio: 80% · 4 min")
+
+    def test_home_counts_unanswered_cards(self):
+        make_session(self.user, self.deck, started_at=self.t0, duration=240, correct=8, wrong=2, deck_card_count=20)
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("cards:home"))
+        self.assertContains(response, "Ostatnio: 40% · 4 min")
+        self.assertContains(response, "--pct: 40")
+
+    def test_summary_counts_skipped_cards_as_missed(self):
+        cards = list(self.deck.cards.order_by("order", "id"))
+        session = make_session(self.user, self.deck, started_at=timezone.now(), duration=120, correct=1, wrong=1, deck_card_count=len(cards))
+        SessionAnswer.objects.create(session=session, card=cards[0], was_correct=True, direction="de_pl")
+        SessionAnswer.objects.create(session=session, card=cards[1], was_correct=False, direction="de_pl")
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("study:summary", args=[session.id]))
+        self.assertEqual(response.context["session"].missed_count, len(cards) - 1)
+        self.assertContains(response, f'<dd class="text-bad">{len(cards) - 1}</dd>', html=False)
+        review = list(response.context["wrong_cards"])
+        self.assertNotIn(cards[0], review)
+        self.assertEqual(set(review), set(cards[1:]))
+        history = self.client.get(reverse("study:history"))
+        self.assertContains(history, f"✗ {len(cards) - 1}")
 
     def test_study_page_for_foreign_deck_is_404(self):
         foreign_deck = Deck.objects.create(name="Cudzy", owner=self.other)
